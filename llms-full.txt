@@ -8,7 +8,7 @@ License Status: Public source prototype; no repository-wide `LICENSE` file is cu
 
 ## Overview
 
-Relay is a local-first visual workspace prototype for coordinating a small team of AI agents on structured, inspectable projects. Instead of running multiple agents in uncoordinated chat threads or requiring users to hand-wire static node graphs before starting, Relay turns a project goal and input files into a role-based team (`1` to `5` agents) executing across a stage-gated dependency graph (`1` to `6` stages, `1` to `20` tasks).
+Relay is a local-first visual workspace prototype for coordinating a small team of AI agents on structured, inspectable projects. Relay turns a project goal and available inputs into a role-based team (`1` to `5` agents) executing across a stage-gated dependency graph (`1` to `6` stages, `1` to `20` tasks).
 
 Users watch progress on parallel agent lanes, inspect versioned upstream inputs on each task, pause at human approval checkpoints before downstream work proceeds, chat directly with individual agents across projects, and preview exact downstream rework impact before confirming any task revision.
 
@@ -20,26 +20,26 @@ Users watch progress on parallel agent lanes, inspect versioned upstream inputs 
 | Zero-key local demo | Built-in order-data example and deterministic `本地演示` mode | Same built-in example and `本地演示` mode |
 | Model providers | One OpenAI Chat Completions-compatible endpoint via `DJBOARD_API_KEY` / `OPENAI_API_KEY` | Local Codex CLI (`codex exec`), OpenAI, Anthropic Claude, Google Gemini, and OpenAI-compatible endpoints |
 | Mixed-provider teams | Single configured API endpoint | Per-member provider and model assignment sharing a `1` to `5` concurrency queue (default `3`) |
-| Input & output files | Upload up to 5 text files (`CSV`, `TXT`, `MD`, `JSON`, max `250 KB` each) in browser | Select a local project folder to read text inputs and save generated deliverables |
+| Input & output files | Built-in order example or goal-based local demo projects; no file-upload UI | Select a local project folder to read text inputs and save generated deliverables |
 | Local persistence | Browser `localStorage` scoped to the exact origin (`127.0.0.1` vs `localhost`) | `%APPDATA%/DJ Board` with Windows `safeStorage` encryption for API keys |
 | Workspace migration | Export JSON via `/desktop-transfer.html` | Native menu (`Alt` -> `项目`) backup and verified atomic restore (API keys excluded from exports) |
 
 ## Core Mechanisms & Safety Boundaries
 
-1. **Dependency-Graph Lanes & Versioned Handoffs (`workflow-runtime.js`, `workflow-bridge.js`)**:
+1. **Dependency-Graph Lanes & Versioned Handoffs (`src/workflow-runtime.js`, `src/workflow-bridge.js`)**:
    - Independent tasks run concurrently across agent lanes while tasks on the same lane run sequentially.
    - Dragging a pending task along its member's lane reprioritizes it without bypassing upstream dependencies or unapproved checkpoints.
    - Each completed task archives its revision and pins the exact upstream revision IDs consumed. Inspecting an older task revision displays the historical upstream links and review records for that revision.
 2. **Human Approval Checkpoints (`requiresApproval`)**:
    - Stages marked for confirmation (such as initial data profiling and deduplication rules) block downstream tasks until the user inspects outputs and approves continuation.
-3. **Workspace-Persistent Agent Direct Messages (`workflow-people.js`, `workflow-person-chat.js`)**:
+3. **Workspace-Persistent Agent Direct Messages (`src/workflow-people.js`, `src/workflow-person-chat.js`)**:
    - Agent identities, chat histories, and unsent drafts persist across projects in the workspace.
-   - Direct chat sends only the member profile and up to `40` recent valid turns. The chat prompt has no tools and cannot silently modify tasks, project state, or files.
+   - Direct chat sends the member profile and up to `40` recent valid messages. The chat prompt has no tools and cannot silently modify tasks, project state, or files.
 4. **Scoped Rework Preview**:
    - Explicit revision requests open a confirmation preview naming the target task, every downstream task that will re-run, and any stage checkpoints that will reopen. Prior artifact versions remain archived.
-5. **Evidence-Backed Patrol Judge (`patrol-judge.js`)**:
+5. **Evidence-Backed Patrol Judge (`src/patrol-judge.js`)**:
    - Local checks verify artifact presence, structure, CSV row/column counts, and upstream version freshness.
-   - When a model provider is connected, Judge performs semantic review and outputs `pass`, `needs-rework`, or `blocked` with mandatory quoted `evidence` items. Automatic rework is optional and capped at one retry per task to prevent loops.
+   - When a model provider is connected, Judge performs semantic review and outputs `pass`, `needs-rework`, or `blocked` with required `evidence` items. Validation requires nonempty evidence strings; it does not independently verify every citation or guarantee a correct judgment. Automatic rework is optional and capped at one retry per task to prevent loops.
 6. **Provider Isolation & Read-Only Codex Execution (`desktop/codex-provider.cjs`, `desktop/api-provider.cjs`, `desktop/execution-router.cjs`)**:
    - Local Codex runs via `codex exec --json --ephemeral --skip-git-repo-check --sandbox read-only` in isolated per-run directories (`4`-minute timeout, process-tree cleanup on cancel). Private Codex DMs disable shell, web search, MCP servers, and plugins, leaving no run artifacts behind.
    - Official `api.openai.com` Chat Completions requests set `store: false` and filter out Responses-only model families before dispatch.
@@ -47,23 +47,25 @@ Users watch progress on parallel agent lanes, inspect versioned upstream inputs 
 
 ## Architecture Map
 
-- `DJ Board - 桌宠原型.html`: Main single-page workspace UI and lane board (`DJ Board` is the retained internal storage/file prefix).
-- `workflow-planner.js`: Team recommendation (`probe`, `sieve`, `scale`, `ink`, `lens`), DAG validation, and deterministic local fallback demo.
-- `workflow-runtime.js`: DAG scheduler, lane serialization, stage checkpoints, revision archiving, and rework invalidation.
-- `workflow-people.js` & `workflow-person-chat.js`: Cross-project agent directory, persistent DMs, and rework confirmation flow.
-- `patrol-judge.js`: Deterministic artifact checks, Judge movement/encounter state, and model-backed review integration.
-- `server.cjs`: Zero-dependency loopback HTTP server (`127.0.0.1:9382`), origin/host validation, output schema boundary validation, and single-endpoint Chat Completions adapter.
+- `src/index.html`: Main single-page workspace UI and lane board (`DJ Board` is the retained internal storage/file prefix).
+- `src/workflow-planner.js`: Team recommendation (`probe`, `sieve`, `scale`, `ink`, `lens`), DAG validation, and deterministic local demo.
+- `src/workflow-runtime.js`: DAG scheduler, lane serialization, stage checkpoints, revision archiving, and rework invalidation.
+- `src/workflow-people.js` & `src/workflow-person-chat.js`: Cross-project agent directory, persistent DMs, and rework confirmation flow.
+- `src/patrol-judge.js`: Deterministic artifact checks, Judge movement/encounter state, and model-backed review integration.
+- `src/server.cjs`: Zero-dependency loopback HTTP server (`127.0.0.1:9382`), origin/host validation, output schema boundary validation, and single-endpoint Chat Completions adapter. Root `server.cjs` remains the launch entry.
 - `desktop/main.cjs`, `desktop/api-provider.cjs`, `desktop/codex-provider.cjs`, `desktop/execution-router.cjs`, `desktop/provider-store.cjs`, `desktop/project-folder.cjs`: Electron shell, `safeStorage` credential store, model catalog pagination/filtering, shared request queue, and local project-folder I/O.
-- `Agent 素材/`: 5 character archetypes × 28 SVG poses (`140` SVG assets) and naming rules.
+- `assets/agents/`: 5 character archetypes × 28 SVG poses (`140` SVG assets), animations, and naming rules.
+- `tests/`: Node regression suites, with headless Edge interaction checks in `tests/ui/`.
+- `docs/`: Usage guides, README media, and media capture scripts.
 
-## Comparison with Adjacent Approaches
+## Inspectable Capabilities
 
-| Dimension | Relay | Terminal Multi-Agent Runners | Static Workflow Node Graphs |
-| --- | --- | --- | --- |
-| Task setup | Describe goal and inputs; review proposed team, stages, and checkpoints | CLI flags or config files | Manually wire nodes and edges up front |
-| Mid-run human control | Stage approval gates, versioned handoff inspection, and rework blast-radius preview | Scrollback logs; restarts often overwrite state | Edit graph topology and re-run pipeline |
-| Agent continuity | Persistent per-agent DM across projects + per-member provider/model choice | Ephemeral per-command workers | Stateless prompt nodes |
-| Verification boundary | Schema validation + deterministic local checks + evidence-citing Judge | Depends on custom scripts | Node exit status |
+| Capability | User action | Implementation |
+| --- | --- | --- |
+| Team and task planning | Describe a goal; review proposed roles, stages, and checkpoints | [Planner](https://github.com/yuzhang-zhong/Relay/blob/main/src/workflow-planner.js) |
+| Human checkpoints and revision history | Approve a stage; inspect the exact upstream versions used | [Runtime](https://github.com/yuzhang-zhong/Relay/blob/main/src/workflow-runtime.js) |
+| Agent continuity and scoped rework | Continue a member's chat across projects; preview task changes | [Agent chat](https://github.com/yuzhang-zhong/Relay/blob/main/src/workflow-person-chat.js) |
+| Deliverable review | Read local checks, Judge evidence, and requested corrections | [Judge](https://github.com/yuzhang-zhong/Relay/blob/main/src/patrol-judge.js) |
 
 ## Verification Commands
 

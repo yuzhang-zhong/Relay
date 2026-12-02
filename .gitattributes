@@ -8,6 +8,7 @@
 *.json text eol=lf
 *.ps1 text eol=crlf
 *.png binary
+*.gif binary
 *.ico binary
 *.mp4 binary
-"Agent 素材/svg/**" linguist-generated=true
+assets/agents/svg/** linguist-generated=true

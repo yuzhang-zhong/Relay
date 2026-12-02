@@ -6,11 +6,8 @@
 /Agent DJ Board 竞品调研.md
 /*.lnk
 
-# Keep reproducible browser verification, exclude recorded user sessions
-/验收/*
-!/验收/本轮交互验证/
-/验收/本轮交互验证/*
-!/验收/本轮交互验证/*.cjs
+# Recorded user sessions (reproducible checks live in tests/ui)
+/验收/
 
 # Credentials, user configuration and generated output
 .env

@@ -12,7 +12,7 @@
   },
   "scripts": {
     "start": "node server.cjs",
-    "test": "node -e \"const fs=require('node:fs'),cp=require('node:child_process');process.exit(cp.spawnSync(process.execPath,['--test',...fs.readdirSync('.').filter(f=>/^verify-.*\\.cjs$/.test(f)).sort()],{stdio:'inherit'}).status??1)\""
+    "test": "node -e \"const fs=require('node:fs'),cp=require('node:child_process');process.exit(cp.spawnSync(process.execPath,['--test',...fs.readdirSync('tests').filter(f=>/^verify-.*\\.cjs$/.test(f)).sort().map(f=>'tests/'+f)],{stdio:'inherit'}).status??1)\""
   },
   "keywords": [
     "multi-agent",

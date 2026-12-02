@@ -1,0 +1,2280 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Relay</title>
+<style>
+:root {
+  color-scheme: light;
+  --canvas: #fff;
+  --surface: #fff;
+  --sidebar: #f6f6f5;
+  --ink: #202020;
+  --muted: #555;
+  --quiet: #626262;
+  --line: #e7e7e7;
+  --line-strong: #d4d4d4;
+  --rail: #dedede;
+  --accent: #454545;
+  --accent-soft: #f2f2f2;
+  --accent-line: #a3a3a3;
+  --hover: #f1f1f1;
+  --danger: #8e3029;
+  --radius: 3px;
+  --font: "Segoe UI", "Noto Sans SC", "PingFang SC", "Microsoft YaHei UI", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--canvas); color: var(--ink); font: 13px/1.5 var(--font); }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; touch-action: manipulation; }
+button:disabled { cursor: default; opacity: .55; }
+:is(button, input, select, textarea, summary, .board-viewport):focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.app-frame { display: grid; grid-template-columns: 216px minmax(0, 1fr); min-height: 100dvh; }
+.app-frame.sidebar-collapsed { grid-template-columns: 0 minmax(0, 1fr); }
+.sidebar-collapsed .sidebar { visibility:hidden; padding:0; overflow:hidden; border:0; }
+.masthead .project-heading { margin-right:auto; }
+.sidebar { position: sticky; top: 0; height: 100dvh; overflow: auto; padding: 20px 12px; background: var(--sidebar); border-right: 1px solid var(--line); }
+.brand { display: flex; align-items: center; gap: 9px; padding-inline: 8px; font-weight: 600; font-size: 14px; }
+.brand-mark { display: flex; align-items: center; justify-content: center; gap: 3px; width: 25px; height: 25px; border-radius: var(--radius); background: var(--ink); }
+.brand-mark i { width: 2px; height: 10px; border-radius: 1px; background: #fff; }
+.brand-mark i:nth-child(2) { height: 16px; }
+.brand-mark i:nth-child(3) { height: 7px; }
+.sidebar-body { min-width: 0; margin-top: 20px; }
+.section-head { display: flex; justify-content: space-between; align-items: center; padding: 0 3px 4px 8px; color: var(--quiet); font-weight: 400; font-size: 12px; }
+.icon { display: block; width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.55; stroke-linecap: round; stroke-linejoin: round; }
+.icon-button { display: grid; place-items: center; flex: none; width: 30px; height: 30px; padding: 0; border: 0; border-radius: var(--radius); background: transparent; color: var(--muted); }
+.icon-button:hover { background: var(--hover); color: var(--ink); }
+.project-list { display: grid; gap: 3px; list-style: none; margin: 0; padding: 0; }
+.project-row { display: flex; align-items: center; min-width: 0; padding-right: 3px; border-radius: var(--radius); }
+.project-row:hover { background: #ececec; }
+.project-row.selected { background: #e7e7e7; }
+.project-link { display: flex; align-items: center; flex: 1; min-width: 0; gap: 8px; padding: 6px 8px; min-height: 34px; border: 0; border-radius: var(--radius); background: none; text-align: left; font-size: 13px; }
+.project-row.selected .project-link { font-weight: 600; }
+.project-row.selected .project-link .icon { color: var(--accent); }
+.project-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.project-dot { display: none; width: 6px; height: 6px; margin-left: auto; flex: none; border-radius: 50%; }
+.project-dot[data-status="review"] { display: block; border: 1px solid var(--accent); }
+.project-dot[data-status="running"] { display: block; background: var(--accent); }
+.project-more { opacity: 0; }
+.project-row:is(.selected, :hover, :focus-within) .project-more { opacity: 1; }
+.archive { margin: 20px 0 0; color: var(--muted); font-size: 12px; }
+.archive summary { padding: 6px 8px; margin-bottom: 3px; border-radius: var(--radius); cursor: pointer; }
+.archive summary:hover { background: var(--hover); }
+
+.shell { width: 100%; max-width: 1490px; min-width: 0; margin-inline: auto; padding: 0 clamp(18px, 3vw, 40px) 24px; }
+.masthead { display: flex; align-items: center; justify-content: space-between; min-height: 59px; gap: 12px; border-bottom: 1px solid var(--line); }
+.project-heading { display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px 14px; min-width: 0; padding-block: 8px; }
+.masthead h1 { margin: 0; font-size: 17px; line-height: 1.35; font-weight: 600; overflow-wrap: anywhere; }
+.masthead-actions { display: flex; align-items: center; gap: 8px; flex: none; }
+.eda-source { margin: 0; color: var(--quiet); font-size: 12px; font-variant-numeric: tabular-nums; }
+.eda-error { margin: 12px 0 0; color: var(--danger); }
+.primary, .secondary, .plain { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 34px; padding: 6px 11px; border: 1px solid transparent; border-radius: var(--radius); font-size: 13px; font-weight: 600; white-space: nowrap; }
+.primary { background: var(--ink); color: #fff; }
+.primary:hover:not(:disabled) { background: #383838; }
+.secondary { background: var(--surface); border-color: var(--line-strong); }
+.secondary:hover:not(:disabled) { background: var(--hover); }
+.plain { padding-inline: 5px; background: transparent; color: var(--muted); }
+.plain:hover:not(:disabled) { color: var(--ink); text-decoration: underline; }
+.danger { color: var(--danger); }
+.guide { margin: 12px 0 0; color: var(--muted); font-size: 12px; }
+
+.eda-setup { width: min(100%, 620px); margin: 27px 0 0; }
+.eda-setup h2 { margin: 0 0 12px; font-size: 17px; font-weight: 600; line-height: 1.4; }
+.eda-setup-agents { display: grid; border-top: 1px solid var(--line); }
+.eda-setup-agent { display: grid; grid-template-columns: 30px minmax(88px, 144px) minmax(0, 1fr); align-items: center; gap: 10px; min-height: 52px; padding: 6px 0; border-bottom: 1px solid var(--line); }
+.eda-setup-avatar { display: block; width: 30px; height: 30px; }
+.eda-setup-name { min-width: 0; }
+.eda-name-input { display: flex; align-items: center; position: relative; width: 100%; }
+.eda-name-input input { width: 100%; min-width: 0; padding: 4px 22px 4px 6px; border: 1px solid transparent; border-radius: var(--radius); background: transparent; color: var(--ink); font-weight: 600; }
+.eda-name-input input:hover, .eda-name-input input:focus { border-color: var(--line-strong); }
+.eda-name-input .project-icon { position: absolute; right: 7px; color: var(--quiet); pointer-events: none; }
+.eda-name-input .icon { width: 12px; height: 12px; }
+.eda-setup-tasks { margin: 0; padding-left: 8px; color: var(--muted); overflow-wrap: anywhere; }
+.eda-setup-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+.eda-setup-error { margin: 10px 0 0; color: var(--danger); font-size: 13px; }
+
+.board-viewport { overflow-x: auto; margin-top: 11px; padding: 8px 4px; scrollbar-color: var(--line-strong) transparent; }
+.board { display: grid; grid-template-columns: minmax(144px, 18%) repeat(var(--lane-count, 5), minmax(0, 1fr)); gap: 14px; min-width: 720px; position: relative; isolation: isolate; }
+.board.is-eda { min-width: 0; }
+.lane, .milestones { position: relative; min-width: 0; }
+.board:not(.is-eda) .milestones { position: sticky; left: 0; z-index: 8; background: var(--surface); }
+.lane::before { content: ""; position: absolute; top: 91px; bottom: 14px; left: 50%; width: 1px; transform: translateX(-50%); background: var(--rail); pointer-events: none; }
+.lane.is-active::before { width: 2px; background: var(--accent-line); }
+.lane-head { display: flex; flex-direction: column; align-items: center; gap: 0; text-align: center; }
+.home-slot { width: 56px; height: 56px; margin: 3px 0 4px; display: grid; place-items: center; flex: none; }
+.home-slot.vacant::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--line-strong); }
+.cooperation-caption { position: absolute; top: 83px; left: 0; right: 0; margin: 0; color: var(--quiet); background: var(--surface); text-align: center; font-size: 11px; line-height: 17px; pointer-events: none; }
+.coop-packet { position: absolute; z-index: 5; width: 4px; height: 4px; border-radius: 50%; background: var(--packet-color); pointer-events: none; animation: coop-packet-travel var(--packet-duration, 500ms) ease-in-out both; }
+@keyframes coop-packet-travel { 0% { opacity: 0; transform: translate(-50%, -50%); } 12% { opacity: .85; } 88% { opacity: .85; } 100% { opacity: 0; transform: translate(calc(-50% + var(--packet-dx)), calc(-50% + var(--packet-dy))); } }
+.agent-name { max-width: 100%; padding: 1px 5px; border: 0; border-radius: var(--radius); background: transparent; font-size: 13px; line-height: 20px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.agent-name:hover { background: var(--hover); }
+.agent-name { display:flex;align-items:center;justify-content:center;gap:4px; }
+.agent-codename { overflow:hidden;text-overflow:ellipsis;min-width:0; }
+.agent-function { font-size:11px;font-weight:400;color:var(--muted);flex-shrink:0; }
+.eda-setup-name > .agent-function { display:block;margin-top:3px; }
+.eda-role { cursor: default; }
+.eda-role:hover { background: none; }
+.milestone { position: absolute; top: var(--row); left: 0; width: 100%; }
+.milestone-title { display: flex; align-items: center; gap: 7px; }
+.number { flex: none; color: var(--quiet); font-size: 11px; font-variant-numeric: tabular-nums; }
+.milestone h2 { min-width: 0; margin: 0; font-size: 13px; font-weight: 600; line-height: 1.4; overflow-wrap: anywhere; }
+.stage-edit { width: 26px; height: 26px; }
+.stage-edit .icon { width: 13px; height: 13px; }
+.stage-detail { display: flex; align-items: center; flex-wrap: wrap; gap: 5px 7px; margin-top: 6px; }
+.status { display: inline-block; color: var(--quiet); font-size: 11px; line-height: 1.4; font-variant-numeric: tabular-nums; }
+.stage-approve { min-height: 30px; padding: 4px 8px; border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--surface); font-weight: 600; font-size: 12px; white-space: nowrap; }
+.stage-approve:hover { background: var(--hover); }
+.eda-approve { background: var(--ink); border-color: var(--ink); color: #fff; }
+.eda-approve:hover { background: #383838; }
+.milestone .eda-approve { margin-top: 8px; }
+.add-stage { position: absolute; left: 0; display: flex; align-items: center; gap: 5px; min-height: 30px; padding: 4px 6px; border: 0; border-radius: var(--radius); background: transparent; color: var(--muted); font-size: 12px; white-space: nowrap; }
+.add-stage:hover { background: var(--hover); }
+.add-stage .icon { width: 13px; height: 13px; }
+.task { position: absolute; top: var(--row); left: 50%; width: min(194px, 100%); height: 91px; transform: translateX(-50%); border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--surface); text-align: center; }
+.task[data-state="blocked"] { background: #fafafa; border-color: var(--line); }
+.task[data-state="doing"] { background: var(--accent-soft); border-color: var(--accent-line); }
+.task[data-state="done"] { border-color: var(--line); }
+.task.drop-ready { outline: 2px solid var(--accent); outline-offset: 3px; background: var(--accent-soft); }
+.task-hit { position: absolute; inset: 0; width: 100%; padding: 0; border: 0; border-radius: inherit; background: none; }
+.task:hover .task-hit { background: #00000008; }
+.task-title, .task-meta { position: absolute; left: 6px; right: 6px; z-index: 1; margin: 0; pointer-events: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.task-title { top: 7px; font-size: 13px; line-height: 18px; font-weight: 600; }
+.task-meta { bottom: 6px; color: var(--muted); font-size: 11px; line-height: 16px; }
+.task-dock { position: absolute; left: 50%; top: 50%; width: 0; height: 0; pointer-events: none; }
+.slot-add { display: grid; place-items: center; position: absolute; top: calc(var(--row) + 45.5px); left: 50%; width: 36px; height: 36px; padding: 0; transform: translate(-50%, -50%); border: 0; border-radius: var(--radius); background: var(--canvas); color: var(--muted); opacity: 0; pointer-events: none; }
+.slot-add::before { content: "+"; font-size: 19px; line-height: 1; }
+.lane:is(:hover, :focus-within) .slot-add, .slot-add:focus-visible { opacity: 1; pointer-events: auto; }
+.slot-add:hover { background: var(--accent-soft); color: var(--accent); }
+.dragging .lane .slot-add { opacity: 0; pointer-events: none; }
+.pet-token { --pet-size: 64px; position: absolute; z-index: 3; left: 0; top: 0; width: var(--pet-size); height: var(--pet-size); padding: 0; border: 0; border-radius: var(--radius); background: none; touch-action: none; user-select: none; cursor: grab; transform: translate(var(--x, 0px), var(--y, 0px)) translate(-50%, -50%); transition: transform .36s cubic-bezier(.22, .75, .28, 1); }
+.pet-token[data-location="task"] { --pet-size: 44px; }
+.pet-token[data-selected="true"] { outline: 1.5px dashed var(--accent); outline-offset: 3px; }
+.pet-token.drag-avatar { z-index: 7; transition: none; cursor: grabbing; }
+.pet-art { display: block; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+body.dragging { cursor: grabbing; user-select: none; }
+.fx { position: absolute; z-index: 6; width: 22px; height: 22px; pointer-events: none; border: 1px solid var(--particle); border-radius: 50%; animation: ring .52s ease-out forwards; }
+@keyframes ring { from { opacity: .8; transform: translate(-50%, -50%) scale(.5); } to { opacity: 0; transform: translate(-50%, -50%) scale(2.7); } }
+
+.dialog { width: min(430px, calc(100vw - 28px)); max-height: min(85dvh, 780px); padding: 19px 21px; overflow: auto; border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--surface); color: var(--ink); }
+.dialog::backdrop { background: #00000045; }
+.dialog h2 { margin: 0 0 10px; font-size: 17px; font-weight: 600; }
+.dialog .dialog-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; margin-top: 17px; }
+.dialog .dialog-actions .danger { margin-right: auto; }
+.dialog label { display: grid; gap: 5px; margin-top: 12px; color: var(--muted); font-size: 12px; font-weight: 600; }
+.dialog :is(input, select, textarea) { width: 100%; min-width: 0; padding: 7px 8px; border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--canvas); color: var(--ink); }
+.dialog textarea { resize: vertical; }
+.dialog-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.eda-dialog { width: min(575px, calc(100vw - 28px)); }
+.eda-dialog h2 { margin-bottom: 3px; }
+.eda-io {display:grid;grid-template-columns:42px 1fr;gap:8px;margin:16px 0;padding:12px 0;border-block:1px solid var(--line);font-size:12px}
+.eda-io dt {color:var(--quiet)} .eda-io dd {margin:0;display:flex;gap:8px;flex-wrap:wrap}
+.eda-io button {padding:0;border:0;background:none;text-decoration:underline;text-underline-offset:3px;font-size:inherit}
+.eda-comparison {width:100%;border-collapse:collapse;font-size:12px;margin-top:10px}
+.eda-comparison th,.eda-comparison td {text-align:left;padding:8px 5px;border-bottom:1px solid var(--line);vertical-align:top}
+.eda-comparison th {font-weight:500;color:var(--quiet)}
+.eda-result-meta { margin: 0; color: var(--quiet); font-size: 12px; }
+.eda-result-summary { margin: 14px 0 3px; font-size: 14px; font-weight: 600; }
+.eda-detail { margin: 10px 0; color: var(--muted); line-height: 1.75; white-space: pre-wrap; overflow-wrap: anywhere; }
+.eda-chart { margin: 14px 0 0; padding: 10px 0 0; border-top: 1px solid var(--line); font-size: 12px; }
+.eda-chart figcaption { margin-bottom: 8px; color: var(--muted); }
+.eda-bar-row { display: grid; grid-template-columns: minmax(76px, 1fr) minmax(36px, 2fr) 30px; align-items: center; gap: 8px; margin-top: 6px; font-variant-numeric: tabular-nums; }
+.eda-bar { height: 6px; background: var(--accent); }
+.eda-bar-count { text-align: right; }
+.eda-issues, .eda-history-results { margin: 12px 0 0; padding: 0; border-top: 1px solid var(--line); }
+.eda-issue { padding: 9px 0; border-bottom: 1px solid var(--line); }
+.eda-issue h3 { margin: 0; font-size: 13px; font-weight: 600; }
+.eda-issue p, .eda-review-context, .eda-review-preview, .eda-history-meta { margin: 4px 0 0; color: var(--muted); overflow-wrap: anywhere; }
+.eda-review-preview { min-height: 20px; margin-top: 8px; }
+.eda-history-results { list-style: none; }
+.eda-history-result { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; width: 100%; padding: 8px 0; border: 0; border-bottom: 1px solid var(--line); background: transparent; text-align: left; }
+.eda-history-result:hover { background: var(--hover); }
+.eda-history-result span:last-child { color: var(--muted); text-align: right; overflow-wrap: anywhere; }
+.eda-events { display: grid; gap: 8px; padding: 0; margin: 12px 0 0; list-style: none; }
+.eda-event { display: grid; grid-template-columns: minmax(52px, auto) minmax(0, 1fr); gap: 10px; }
+.eda-event-time { color: var(--quiet); font-size: 12px; font-variant-numeric: tabular-nums; }
+.eda-history-detail { margin-top: 14px; }
+.eda-history-detail summary { cursor: pointer; font-weight: 600; }
+
+@media (hover: hover) {
+  .stage-edit { opacity: 0; }
+  .milestone:hover .stage-edit, .stage-edit:focus-visible { opacity: 1; }
+}
+@media (hover: none) {
+  .project-more { opacity: 1; }
+  .slot-add { opacity: 1; pointer-events: auto; }
+  .stage-approve { min-height: 36px; }
+}
+@media (max-width: 1020px) {
+  .app-frame { grid-template-columns: 183px minmax(0, 1fr); }
+  .shell { padding-inline: 20px; }
+  .board-viewport { padding-inline: 4px; }
+  .board.is-eda { grid-template-columns: minmax(102px, 21%) repeat(var(--lane-count), minmax(0, 1fr)); gap: 10px; }
+}
+@media (max-width: 760px) {
+  .app-frame { display: block; }
+  .sidebar { position: static; height: auto; padding: 10px 12px 8px; border-right: 0; border-bottom: 1px solid var(--line); }
+  .sidebar-body { margin-top: 8px; }
+  .section-head { padding-bottom: 2px; }
+  .project-list { display: flex; overflow-x: auto; }
+  .project-row { max-width: 210px; flex: 0 0 auto; }
+  .archive { margin-top: 5px; }
+  .shell { padding-inline: 14px; }
+  .masthead { min-height: 62px; }
+  .board-viewport { margin-top: 12px; }
+}
+@media (max-width: 560px) {
+  .eda-setup { margin-top: 20px; }
+  .eda-setup-agent { grid-template-columns: 28px minmax(74px, 96px) minmax(0, 1fr); gap: 6px; }
+  .eda-setup-avatar { width: 28px; height: 28px; }
+  .eda-setup-tasks { padding-left: 3px; font-size: 12px; }
+  .eda-name-input input { font-size: 16px; }
+  .project-heading { flex-direction: column; align-items: flex-start; }
+  .board-viewport { padding: 12px 7px 7px; }
+  .board.is-eda { grid-template-columns: minmax(65px, 22%) repeat(var(--lane-count), minmax(0, 1fr)); gap: 5px; }
+  .is-eda .milestone-title { align-items: flex-start; flex-direction: column; gap: 2px; }
+  .is-eda .milestone h2 { font-size: 12px; }
+  .is-eda .number { font-size: 11px; }
+  .is-eda .task-title { font-size: 12px; }
+  .is-eda .task-title, .is-eda .task-meta { left: 3px; right: 3px; }
+  .is-eda .stage-approve { max-width: 100%; padding-inline: 5px; white-space: normal; line-height: 1.35; }
+  .dialog { padding: 18px; }
+  .dialog :is(input, select, textarea) { font-size: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pet-token { transition: none; }
+  .fx { display: none; }
+  .coop-packet { display: none; }
+}
+
+</style>
+<link rel="stylesheet" href="assets/agents/dot-agents.css">
+<link rel="stylesheet" href="assets/agents/dot-cooperation.css">
+<link rel="stylesheet" href="assets/agents/dot-props.css">
+<link rel="stylesheet" href="assets/agents/dot-customizer.css">
+<link rel="stylesheet" href="workflow-planner.css">
+<link rel="stylesheet" href="workflow-execution.css">
+<link rel="stylesheet" href="patrol-judge.css">
+<link rel="stylesheet" href="workflow-bridge.css">
+<link rel="stylesheet" href="workflow-settings.css">
+<link rel="stylesheet" href="workflow-polish.css">
+<link rel="stylesheet" href="workflow-attention.css">
+<link rel="stylesheet" href="workflow-panels.css">
+<link rel="stylesheet" href="workflow-agent-profile.css">
+<link rel="stylesheet" href="workflow-dm.css">
+<link rel="stylesheet" href="workflow-contacts.css">
+<link rel="stylesheet" href="workflow-person-chat.css">
+</head>
+<body>
+<div class="app-frame">
+<aside class="sidebar" aria-label="工作区">
+  <div class="brand"><img class="brand-mark" src="desktop/branding/app.svg?v=relay2" alt="">Relay</div>
+  <nav id="project-navigation" class="sidebar-body" aria-label="项目导航">
+    <div class="section-head"><span>项目</span><button class="icon-button" id="new-project" type="button" aria-label="新建项目" title="新建项目"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg></button></div>
+    <ul class="project-list" id="project-list"></ul>
+    <details class="archive" id="archive" hidden><summary id="archive-label">已归档</summary><ul class="project-list" id="archive-list"></ul></details>
+    <section class="contacts-nav" aria-label="成员私聊">
+      <div class="section-head"><span>私聊</span><button class="plain contacts-all" type="button" data-people-directory>全部成员</button></div>
+      <ul id="recent-contacts" class="project-list"></ul>
+    </section>
+  </nav>
+  <div class="sidebar-footer"><button type="button" data-open-settings>设置</button></div>
+</aside>
+<main class="shell">
+  <header class="masthead">
+    <button class="icon-button" id="sidebar-toggle" type="button" aria-label="收起项目栏" title="收起项目栏" aria-expanded="true" aria-controls="project-navigation"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="3" width="14" height="14" rx="1"/><path d="M8 3v14"/></svg></button>
+    <div class="project-heading">
+      <h1 id="project-title" tabindex="-1">我的项目</h1>
+      <p id="eda-source" class="eda-source" hidden></p>
+      <div id="workflow-attention" class="workflow-attention" hidden>
+        <span id="attention-message" role="status" aria-live="polite" aria-atomic="true">
+          <span id="attention-symbol" aria-hidden="true"></span>
+          <span id="attention-progress" aria-hidden="true"></span>
+          <span id="attention-caption"></span>
+        </span>
+        <button id="attention-action" type="button" hidden></button>
+      </div>
+    </div>
+    <div class="masthead-actions">
+      <button class="icon-button compact-contacts" type="button" data-people-directory aria-label="成员私聊" title="成员私聊"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 3.5h12a1.5 1.5 0 0 1 1.5 1.5v8a1.5 1.5 0 0 1-1.5 1.5H8L3 18v-3.6a1.5 1.5 0 0 1-1-1.4V5A1.5 1.5 0 0 1 4 3.5Z"/></svg></button>
+      <button class="plain" id="workflow-records" type="button" hidden>产物</button>
+      <button class="secondary" id="workflow-run" type="button" hidden>开始执行</button>
+      <button class="primary" id="new-task" type="button"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg>新建任务</button>
+      <button class="secondary" id="run-eda" type="button" hidden>运行分析</button>
+      <details class="board-more" id="board-more"><summary class="icon-button" aria-label="更多项目选项" aria-controls="project-options-dialog" title="更多">···</summary></details>
+    </div>
+  </header>
+  <p id="eda-error" class="eda-error" role="alert" hidden></p>
+  <p id="workflow-notice" class="eda-source" role="status" hidden></p>
+  <p id="guide" class="sr-only">沿各自轨道上下拖动</p>
+  <div id="board-viewport" class="board-viewport" role="region" aria-label="任务轨道">
+    <div class="board" id="board" aria-label="项目任务板" aria-describedby="guide">
+      <section class="milestones" id="milestones" aria-label="检查点"></section>
+    </div>
+  </div>
+  <p class="sr-only" id="announcement" role="status" aria-live="polite"></p>
+</main>
+</div>
+<dialog class="dialog relay-project-options" id="project-options-dialog" aria-labelledby="project-options-title">
+  <h2 id="project-options-title">项目选项</h2>
+  <div class="board-more-panel">
+      <select id="execution-provider" aria-label="执行方式" title="只影响后续执行；已有产物保留" hidden style="border:0;background:transparent;font:inherit;max-width:125px"><option value="local-demo">本地演示</option><option value="api">Codex</option></select>
+      <button class="plain" id="workflow-replan" type="button">重新编排</button>
+      <button class="plain" type="button" data-open-settings>设置</button>
+      <span class="workflow-controls" id="workflow-patrol-controls" hidden></span>
+      <button class="icon-button" id="agent-motion-toggle" type="button" aria-label="暂停角色动作" aria-pressed="false" title="暂停角色动作"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path id="agent-motion-icon" d="M7 5v10M13 5v10"/></svg></button>
+      <button class="plain" id="eda-history" type="button" hidden>运行记录</button>
+  </div>
+</dialog>
+<dialog id="eda-setup" class="dialog eda-setup" aria-labelledby="eda-setup-title" aria-describedby="eda-setup-summary">
+    <form id="eda-setup-form">
+      <h2 id="eda-setup-title" tabindex="-1">配置 Agent</h2>
+      <p id="eda-setup-summary" class="sr-only"></p>
+      <div id="eda-setup-agents" class="eda-setup-agents"></div>
+      <p id="eda-setup-error" class="eda-setup-error" role="alert" hidden></p>
+      <div class="eda-setup-actions"><button id="eda-setup-cancel" class="secondary" type="button" hidden>返回看板</button><button class="primary" type="submit">确认并运行</button></div>
+    </form>
+</dialog>
+<dialog class="dialog" id="task-dialog" aria-labelledby="dialog-title">
+  <form id="task-form" class="task-form">
+    <h2 id="dialog-title">新建任务</h2>
+    <label>任务名称<input id="task-name" required maxlength="72" autocomplete="off"></label>
+    <div class="dialog-fields"><label>角色<select id="task-lane"></select></label><label>检查点<select id="task-stage"></select></label></div>
+    <label>状态<select id="task-state"><option value="todo">待办</option><option value="doing">进行中</option><option value="done">已完成</option></select></label>
+    <label>备注 / 产物<textarea id="task-notes" rows="3" maxlength="5000"></textarea></label>
+    <div class="dialog-actions"><button class="plain danger" id="delete-task" type="button" hidden>删除任务</button><button class="secondary" id="cancel-task" type="button">取消</button><button class="primary" type="submit">保存</button></div>
+  </form>
+</dialog>
+<dialog class="dialog" id="project-dialog" aria-labelledby="project-dialog-title">
+  <form id="project-form" class="project-form">
+    <h2 id="project-dialog-title">新建项目</h2>
+    <label>项目名称<input id="project-name-input" name="name" required maxlength="44" autocomplete="off"></label>
+    <div class="dialog-actions"><button class="plain danger" id="archive-project" type="button" hidden>归档项目</button><button class="secondary" id="cancel-project" type="button">取消</button><button class="primary" id="save-project" type="submit">创建</button></div>
+  </form>
+</dialog>
+<dialog class="dialog" id="label-dialog" aria-labelledby="label-title">
+  <form id="label-form" class="project-form">
+    <h2 id="label-title"></h2>
+    <label><span id="label-caption">名称</span><input id="label-name" required maxlength="24" autocomplete="off"></label>
+    <div class="dialog-actions"><button class="plain danger" id="delete-stage" type="button" hidden>删除检查点</button><button class="secondary" id="cancel-label" type="button">取消</button><button class="primary" type="submit">保存</button></div>
+  </form>
+</dialog>
+<dialog class="dialog eda-dialog" id="eda-result-dialog" aria-labelledby="eda-result-title">
+  <h2 id="eda-result-title"></h2>
+  <p id="eda-result-meta" class="eda-result-meta"></p>
+  <p id="eda-result-summary" class="eda-result-summary"></p>
+  <dl id="eda-result-io" class="eda-io"></dl>
+  <p id="eda-result-detail" class="eda-detail"></p>
+  <figure id="eda-chart" class="eda-chart" hidden></figure>
+</dialog>
+<dialog class="dialog eda-dialog" id="eda-review-dialog" aria-labelledby="eda-review-title">
+  <form id="eda-review-form">
+    <h2 id="eda-review-title">核对数据质量</h2>
+    <p id="eda-review-context" class="eda-review-context" hidden></p>
+    <div id="eda-issues" class="eda-issues"></div>
+    <label>完全重复记录<select id="eda-duplicate-rule"><option value="remove">去重，保留首条</option><option value="keep">保留全部</option></select></label>
+    <p id="eda-review-preview" class="eda-review-preview" aria-live="polite"></p>
+    <div class="dialog-actions"><button id="eda-review-cancel" class="secondary" type="button">取消</button><button id="eda-review-submit" class="primary" type="submit">确认并继续</button></div>
+  </form>
+</dialog>
+<dialog class="dialog eda-dialog" id="eda-history-dialog" aria-labelledby="eda-history-title">
+  <h2 id="eda-history-title">运行记录</h2>
+  <label>选择运行<select id="eda-history-run"></select></label>
+  <p id="eda-history-meta" class="eda-history-meta"></p>
+  <details id="eda-compare" class="eda-history-detail" hidden><summary>与上一版比较</summary><div id="eda-compare-body"></div></details>
+  <ul id="eda-history-results" class="eda-history-results" aria-label="任务结果"></ul>
+  <details class="eda-history-detail" open><summary>过程</summary><ol id="eda-events" class="eda-events"></ol></details>
+  <div class="dialog-actions"><button id="eda-revisit" class="secondary" type="button" hidden>回到检查点</button></div>
+</dialog>
+<aside id="relay-side-panel" aria-label="详情侧栏" hidden>
+  <header class="relay-panel-bar">
+    <button type="button" class="icon-button" id="relay-panel-back" aria-label="返回上一层" title="返回上一层" hidden><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m10 4-6 6 6 6M4 10h12"/></svg></button>
+    <h2 id="relay-panel-heading"></h2>
+    <button type="button" class="icon-button" id="relay-panel-close" aria-label="关闭侧栏" title="关闭侧栏"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15"/></svg></button>
+  </header>
+  <div class="relay-panel-content"></div>
+</aside>
+<script src="workflow-panels.js"></script>
+<script src="workflow-people.js"></script>
+<script src="assets/agents/agent-identity.js"></script>
+<script src="assets/agents/dot-agents.js"></script>
+<script src="assets/agents/dot-cooperation.js"></script>
+<script src="assets/agents/dot-customizer.js"></script>
+<script src="workflow-planner.js"></script>
+<script src="workflow-runtime.js"></script>
+<script src="workflow-execution.js"></script>
+<script src="workflow-agent-profile.js"></script>
+<script src="workflow-person-chat.js"></script>
+<script src="workflow-contacts.js"></script>
+<script src="patrol-judge.js"></script>
+<script src="workflow-bridge.js"></script>
+<script src="workflow-attention.js"></script>
+<script>
+"use strict";
+const edaEngine = (() => {
+  const numberPattern = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i;
+  const keyPattern = /^(?:id|.*[_\s-]id|.*(?:编号|编码|订单号|工单号|邮编))$/i;
+  const datePattern = /^\d{4}-\d{2}-\d{2}(?:[T ]\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2})?)?$/;
+  const formatter = new Intl.NumberFormat("zh-CN", {maximumFractionDigits:2});
+  function displayNumber(value) {
+    const magnitude = Math.abs(value);
+    if (magnitude >= 1e12 || (magnitude > 0 && magnitude < .01)) return value.toPrecision(4);
+    return formatter.format(Number(value.toPrecision(15)));
+  }
+
+  function csvCell(value) {
+    const text = String(value);
+    return /[",\r\n]/.test(text) ? '"' + text.replaceAll('"','""') + '"' : text;
+  }
+
+  function makeSample() {
+    const types = [
+      {name:"办公用品",price:29.9}, {name:"数码配件",price:119}, {name:"家居收纳",price:59},
+      {name:"运动户外",price:179}, {name:"厨房用品",price:89}
+    ];
+    const channels = ["官网","门店","小程序"];
+    const regions = ["华东","华南","华北","西南"];
+    let seed = 202608;
+    const pick = limit => {
+      seed = (Math.imul(seed,1664525) + 1013904223) >>> 0;
+      return (seed >>> 8) % limit;
+    };
+    const records = Array.from({length:96},(_,i) => {
+      const item = types[pick(types.length)];
+      const quantity = 1 + pick(i % 11 === 0 ? 8 : 3);
+      return [
+        "ORD-" + String(i+1).padStart(4,"0"),
+        "2026-09-" + String(1 + Math.floor(i/4)).padStart(2,"0"),
+        item.name, channels[pick(channels.length)], i % 23 === 12 ? "" : regions[pick(regions.length)],
+        quantity, i === 55 ? "" : (item.price * quantity * (100-pick(12)) / 100).toFixed(2),
+        i % 11 === 4 ? "礼品,需包装" : "常规"
+      ];
+    });
+    const conflicting = records[31].slice();
+    conflicting[6] = (Number(conflicting[6]) + 15).toFixed(2);
+    return [
+      ["order_id","order_date","category","channel","region","quantity","amount_cny","note"],
+      ...records, records[8], records[25], records[70], conflicting
+    ].map(row => row.map(csvCell).join(",")).join("\n");
+  }
+
+  function parse(csv) {
+    const source = String(csv).replace(/^\uFEFF/,"");
+    const records = [];
+    let row = [];
+    let cell = "";
+    let state = "start";
+    let touched = false;
+    function endCell() {
+      row.push(cell);
+      cell = "";
+      state = "start";
+    }
+    function endRecord() {
+      if (!touched) return;
+      endCell();
+      records.push(row);
+      row = [];
+      touched = false;
+    }
+    for (let i=0; i<source.length; i++) {
+      const ch = source[i];
+      if (state === "quoted") {
+        if (ch !== '"') cell += ch;
+        else if (source[i+1] === '"') { cell += '"'; i++; }
+        else state = "closed";
+      } else if (ch === ",") {
+        touched = true;
+        endCell();
+      } else if (ch === "\n" || ch === "\r") {
+        endRecord();
+        if (ch === "\r" && source[i+1] === "\n") i++;
+      } else if (ch === '"' && state === "start") {
+        state = "quoted";
+        touched = true;
+      } else {
+        if (state === "closed" || ch === '"') {
+          throw new Error("第 " + (records.length+1) + " 条 CSV 记录的引号格式有误。");
+        }
+        state = "unquoted";
+        touched = true;
+        cell += ch;
+      }
+    }
+    if (state === "quoted") throw new Error("最后一条 CSV 记录的引号没有闭合。");
+    endRecord();
+    if (!records.length) throw new Error("CSV 文件为空。");
+    const headers = records.shift().map(name => name.trim());
+    if (headers.some(name => !name)) throw new Error("CSV 表头里有空列名。");
+    if (new Set(headers.map(name => name.toLowerCase())).size !== headers.length) {
+      throw new Error("CSV 表头里有重复列名。");
+    }
+    if (!records.length) throw new Error("CSV 只有表头，没有数据行。");
+    for (const [i,record] of records.entries()) {
+      if (record.length !== headers.length) {
+        throw new Error("第 " + (i+2) + " 条 CSV 记录有 " + record.length + " 列，表头有 " + headers.length + " 列。");
+      }
+    }
+    return {headers,rows:records};
+  }
+
+  function numeric(text) {
+    if (!numberPattern.test(text)) return null;
+    const value = Number(text);
+    return Number.isFinite(value) ? value : null;
+  }
+
+  function kindFor(name,values) {
+    if (!values.length) return ["empty","空列"];
+    if (keyPattern.test(name)) return ["key","标识符"];
+    if (values.every(value => numeric(value) !== null)) return ["number","数值"];
+    if (values.every(value => datePattern.test(value) && Number.isFinite(Date.parse(value)))) return ["date","日期"];
+    if (values.every(value => /^(?:true|false|yes|no|是|否)$/i.test(value))) return ["boolean","布尔"];
+    const cardinality = new Set(values).size;
+    if (cardinality <= 24 && cardinality < values.length) return ["category","分类"];
+    return ["text","文本"];
+  }
+
+  function describeColumns(headers,rows) {
+    return headers.map((name,index) => {
+      const values = rows.map(row => row[index].trim()).filter(Boolean);
+      const [type,label] = kindFor(name,values);
+      return {name,index,type,label,filled:values.length,distinct:new Set(values).size};
+    });
+  }
+
+  function profile({headers,rows}) {
+    const columns = describeColumns(headers,rows);
+    return {
+      summary: rows.length + " 行 · " + headers.length + " 列",
+      detail: columns.map(column => column.name + " · " + column.label + " · " + column.distinct + " 个非空唯一值").join("\n"),
+      columns
+    };
+  }
+
+  function audit({headers,rows}) {
+    const missing = headers.map(name => ({name,count:0}));
+    const signatures = new Map();
+    const duplicateExamples = [];
+    const keys = headers.flatMap((name,index) => keyPattern.test(name) ? [{name,index,groups:new Map()}] : []);
+    let rowsWithMissing = 0;
+    let exactDuplicates = 0;
+    for (const [index,row] of rows.entries()) {
+      const signature = JSON.stringify(row);
+      if (signatures.has(signature)) {
+        exactDuplicates++;
+        if (duplicateExamples.length < 3) duplicateExamples.push({record:index+1,original:signatures.get(signature)});
+      } else signatures.set(signature,index+1);
+      let hasMissing = false;
+      row.forEach((cell,index) => {
+        if (cell.trim() !== "") return;
+        missing[index].count++;
+        hasMissing = true;
+      });
+      if (hasMissing) rowsWithMissing++;
+      for (const {index,groups} of keys) {
+        const value = row[index].trim();
+        if (!value) continue;
+        let matchingRows = groups.get(value);
+        if (!matchingRows) {
+          matchingRows = new Set();
+          groups.set(value,matchingRows);
+        }
+        matchingRows.add(signature);
+      }
+    }
+    const keyConflicts = keys.flatMap(({name,groups}) => {
+      const conflicts = [...groups].filter(([,group]) => group.size > 1);
+      return conflicts.length ? [{name,count:conflicts.length,examples:conflicts.slice(0,3).map(([value]) => value)}] : [];
+    });
+    return {missing:missing.filter(column => column.count),rowsWithMissing,exactDuplicates,duplicateExamples,keyConflicts};
+  }
+
+  function quality(dataset) {
+    const info = audit(dataset);
+    const duplicates = info.duplicateExamples.map(({record,original}) => record + " → " + original).join("，");
+    const lines = [
+      "完全重复 " + info.exactDuplicates + " 行。以解析后的整行字段相等为准。",
+    ];
+    if (duplicates) lines.push("重复记录 → 首条记录：" + duplicates);
+    lines.push("缺失涉及 " + info.rowsWithMissing + " 行。空白单元格计为缺失。");
+    for (const column of info.missing) lines.push(column.name + " · " + column.count + " 个缺失值");
+    for (const key of info.keyConflicts) {
+      lines.push(key.name + " · " + key.count + " 组冲突 · " + key.examples.join("，"));
+    }
+    return {
+      summary:([info.exactDuplicates,info.rowsWithMissing,info.keyConflicts.length].filter(Boolean).length) + " 类质量问题",
+      detail:lines.join("\n"), ...info,
+      needsReview:Boolean(info.exactDuplicates || info.rowsWithMissing || info.keyConflicts.length)
+    };
+  }
+
+  function clean(dataset,decision) {
+    const duplicates = decision?.duplicates === "keep" ? "keep" : "remove";
+    const seen = new Set();
+    const rows = duplicates === "keep" ? dataset.rows.slice() : dataset.rows.filter(row => {
+      const signature = JSON.stringify(row);
+      if (seen.has(signature)) return false;
+      seen.add(signature);
+      return true;
+    });
+    const removed = dataset.rows.length - rows.length;
+    const {missing,rowsWithMissing,keyConflicts} = audit({headers:dataset.headers,rows});
+    return {
+      summary:"保留 " + rows.length + " 行",
+      detail:(duplicates === "keep" ? "保留全部记录，包括完全重复的记录。" : "完全相同的记录保留首条，共去掉 " + removed + " 行。") + "缺失值原样保留。同一标识符下内容不同的记录保留，供复核。",
+      rows,removed,duplicates,missing,rowsWithMissing,keyConflicts
+    };
+  }
+
+  function blend(a,b,fraction) {
+    return a === b ? a : a*(1-fraction) + b*fraction;
+  }
+
+  function quantile(sorted,p) {
+    const i = (sorted.length-1)*p;
+    return blend(sorted[Math.floor(i)],sorted[Math.ceil(i)],i%1);
+  }
+
+  function summarizeNumbers(name,values) {
+    const sorted = values.sort((a,b) => a-b);
+    const min = sorted[0];
+    const max = sorted.at(-1);
+    const scale = Math.max(Math.abs(min),Math.abs(max)) || 1;
+    const sum = sorted.reduce((total,value) => total+value,0);
+    const mean = Number.isFinite(sum) ? sum/sorted.length :
+      sorted.reduce((total,value) => total+value/scale,0) / sorted.length * scale;
+    const size = min === max ? 1 : Math.min(8,Math.max(3,Math.ceil(Math.sqrt(sorted.length))));
+    const bins = Array.from({length:size},(_,i) => ({
+      lower:blend(min,max,i/size), upper:blend(min,max,(i+1)/size), count:0
+    }));
+    const scaledMin = min/scale;
+    const scaledSpan = max/scale-scaledMin;
+    for (const value of sorted) {
+      const bin = scaledSpan ? Math.min(size-1,Math.max(0,Math.floor((value/scale-scaledMin)/scaledSpan*size))) : 0;
+      bins[bin].count++;
+    }
+    return {name,count:sorted.length,min,max,mean,q1:quantile(sorted,.25),median:quantile(sorted,.5),q3:quantile(sorted,.75),bins};
+  }
+
+  function summarizeCategory(column,rows) {
+    if (!column) return null;
+    const counts = new Map();
+    for (const row of rows) {
+      const value = row[column.index].trim();
+      if (value) counts.set(value,(counts.get(value) ?? 0)+1);
+    }
+    const top = [...counts].sort((a,b) => b[1]-a[1]).slice(0,5).map(([value,count]) => ({value,count}));
+    return {name:column.name,total:column.filled,top};
+  }
+
+  function distribution({headers},priorResults) {
+    const {rows} = requireResult(priorResults,"clean");
+    const columns = describeColumns(headers,rows);
+    const stats = columns.filter(column => column.type === "number").map(column =>
+      summarizeNumbers(column.name,rows.map(row => numeric(row[column.index].trim())).filter(value => value !== null))
+    );
+    const primary = stats.find(column => /amount|revenue|金额|营收|销售额/i.test(column.name)) ?? stats[0];
+    const category = summarizeCategory(columns.find(column => column.type === "category"),rows);
+    const lines = stats.map(column => column.name + " · n=" + column.count + " · 中位数 " + displayNumber(column.median) +
+      " · 均值 " + displayNumber(column.mean) + " · 四分位 " + displayNumber(column.q1) + "–" + displayNumber(column.q3));
+    if (category) lines.push(category.name + " · " + category.top.map(entry => entry.value + " " + entry.count + " 行").join(" / "));
+    if (!lines.length) lines.push("当前数据没有可汇总的数值或分类字段。");
+    return {
+      summary:primary ? primary.name + " 中位数 " + displayNumber(primary.median) :
+        category ? category.name + " · " + category.top.length + " 个高频分类" : "无可绘制的数值分布",
+      detail:lines.join("\n"), stats, category,
+      chart:primary ? {label:primary.name,bins:primary.bins} : null
+    };
+  }
+
+  function findings(dataset,priorResults) {
+    const cleaned = requireResult(priorResults,"clean");
+    const spread = requireResult(priorResults,"distribution");
+    const primary = spread.stats.find(stat => stat.name === spread.chart?.label);
+    const most = spread.category?.top[0];
+    const lines = [
+      "原始 " + dataset.rows.length + " 行，分析使用 " + cleaned.rows.length + " 行。" +
+        (cleaned.duplicates === "keep" ? "完全重复的记录按规则保留。" : "移除完全重复的 " + cleaned.removed + " 行。")
+    ];
+    if (primary) lines.push(primary.name + " 基于 " + primary.count + " 个非空值，中位数 " + displayNumber(primary.median) +
+      "，范围 " + displayNumber(primary.min) + "–" + displayNumber(primary.max) + "。");
+    if (most) lines.push(spread.category.name + " 中，出现最多的「" + most.value + "」有 " + most.count +
+      " 条，占该列 " + spread.category.total + " 条非空记录的 " + displayNumber(100*most.count/spread.category.total) + "%。");
+    if (cleaned.rowsWithMissing) lines.push("仍有 " + cleaned.rowsWithMissing + " 行包含缺失值，各字段统计按各自的非空记录计算。");
+    if (cleaned.keyConflicts.length) lines.push("有相同标识符对应内容不同的记录，记录数不能当作唯一标识符数。");
+    return {summary:"核对 " + cleaned.rows.length + " 行分析记录",detail:lines.join("\n")};
+  }
+
+  function requireResult(results,type) {
+    if (!results[type]) throw new Error("需要先完成前置任务。");
+    return results[type];
+  }
+
+  function run(type,dataset,priorResults = {},decision) {
+    switch (type) {
+      case "profile": return profile(dataset);
+      case "quality": return quality(dataset);
+      case "clean": return clean(dataset,decision);
+      case "distribution": return distribution(dataset,priorResults);
+      case "findings": return findings(dataset,priorResults);
+      default: throw new Error("未知的分析任务。");
+    }
+  }
+
+  return {sampleCsv:makeSample(),parse,run};
+})();
+
+const edaTrace = (() => {
+  const previousRunLimit = 11;
+
+  function ensure(project) {
+    const run = project?.eda;
+    if (!run) return null;
+    if (run.trace) return run.trace;
+    const hasPriorRun = run.mode !== "ready" || Object.keys(run.results ?? {}).length > 0;
+    if (!hasPriorRun) return null;
+    run.trace = {
+      id: "legacy-" + project.id,
+      startedAt: null,
+      parentId: null,
+      events: [{at: null, label: "此运行早于记录功能，已保留现有状态和结果。"}]
+    };
+    return run.trace;
+  }
+
+  function begin(project, {parentId = null, events = []} = {}) {
+    const run = project.eda;
+    const time = new Date();
+    const startedAt = time.toISOString();
+    run.traceSequence = (run.traceSequence ?? 0) + 1;
+    run.trace = {
+      id: "run-" + time.getTime().toString(36) + "-" + run.traceSequence.toString(36),
+      startedAt,
+      parentId,
+      events: events.map(event => typeof event === "string" ? {at: startedAt, label: event} : {at: event.at ?? null, label: event.label})
+    };
+    return run.trace;
+  }
+
+  function add(project, label) {
+    const trace = ensure(project);
+    if (trace) trace.events.push({at: new Date().toISOString(), label});
+  }
+
+  function copy(value) {
+    return value == null ? null : JSON.parse(JSON.stringify(value));
+  }
+
+  function snapshot(project) {
+    const trace = ensure(project);
+    if (!trace) return null;
+    const run = project.eda;
+    const results = {};
+    for (const [id, result] of Object.entries(run.results ?? {})) {
+      const {summary, detail, chart} = result;
+      results[id] = {summary, detail};
+      if (chart) results[id].chart = copy(chart);
+    }
+    return {
+      id: trace.id,
+      startedAt: trace.startedAt,
+      parentId: trace.parentId,
+      mode: run.mode,
+      events: trace.events.map(event => ({...event})),
+      agentNames: {...run.agentNames},
+      agentFunctions: Object.fromEntries(Object.keys(project.roles).map(id=>[id,roleFunction(id,project)])),
+      agentNameVersion: DotAgentIdentity.policyVersion,
+      decision: copy(run.decision),
+      results,
+      taskStates: Object.fromEntries(project.tasks.map(task => [task.id, task.state]))
+    };
+  }
+
+  function archive(project) {
+    const record = snapshot(project);
+    if (!record) return null;
+    const previous = project.eda.history ?? [];
+    project.eda.history = [record, ...previous.filter(run => run.id !== record.id)].slice(0, previousRunLimit);
+    return record;
+  }
+
+  function list(project) {
+    if (!project?.eda) return [];
+    const current = snapshot(project);
+    const previous = project.eda.history ?? [];
+    if (!current) return [...previous];
+    return [current, ...previous.filter(run => run.id !== current.id)];
+  }
+
+  return {ensure, begin, add, snapshot, archive, list};
+})();
+
+const petShapes = DotAgents.characters;
+function petGraphic(botId) { return DotAgents.create(botId,activeProject?.workflow?.agents?.find(agent=>agent.id===botId)?.appearance); }
+
+const bots = Object.entries(DotAgentIdentity.genericRoles).map(([id,role]) => ({id,name:DotAgentIdentity.createNamingPlan({role}).codename}));
+const get = id => document.getElementById(id);
+const board = get("board");
+const guide = get("guide");
+const announcement = get("announcement");
+const taskDialog = get("task-dialog");
+const projectDialog = get("project-dialog");
+const labelDialog = get("label-dialog");
+const projectName = get("project-name-input");
+const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+let agentMotionPaused = false;
+try { agentMotionPaused = localStorage.getItem("dj-board-agent-motion") === "paused"; } catch {}
+const dotMotion = DotAgents.createController({reducedMotion:reduced.matches});
+const cooperation = DotCooperation.createController({motion:dotMotion,onSignal:drawCooperationSignal});
+const cooperationPackets = new Map();
+const tokens = new Map();
+const homes = new Map();
+const lanes = new Map();
+const cards = new Map();
+const stateNames = {todo:"待办",doing:"进行中",done:"已完成",error:"出错",blocked:"等待前序",held:"待处理"};
+const storageKey = "dj-board-workspace-v2";
+const projectIcons = {
+  folder:'<path d="M2.5 6.5a1.5 1.5 0 0 1 1.5-1.5h4l1.6 2H16a1.5 1.5 0 0 1 1.5 1.5v6A1.5 1.5 0 0 1 16 16H4a1.5 1.5 0 0 1-1.5-1.5Z"/>',
+  more:'<path d="M5 10h.1m4.9 0h.1m4.9 0h.1" stroke-width="2.3"/>',
+  restore:'<path d="M4 8a6 6 0 1 1 1 7M4 4v4h4"/>',
+  edit:'<path d="m4 13 8.6-8.6a1.5 1.5 0 0 1 2.1 2.1L6.1 15H4zm7.1-7.1 2.1 2.1"/>',
+  plus:'<path d="M10 4v12M4 10h12"/>',
+  taskTodo:'<circle cx="10" cy="10" r="5.6" stroke-dasharray="2 2.4"/>',
+  taskDoing:'<path d="M6.5 4.8 15 10l-8.5 5.2z"/>',
+  taskDone:'<path d="m4.5 10.1 3.4 3.5 7.6-7.6"/>',
+  taskWait:'<circle cx="10" cy="10" r="6.6"/><path d="M10 6.5v4l2.7 1.3"/>',
+  taskPause:'<path d="M7 5v10m6-10v10" stroke-width="2.4"/>',
+  taskReview:'<path d="M7 5V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v1H7Zm0-1H5v13h10V4h-2M7.5 11l1.7 1.7 3.4-3.7"/>',
+  taskError:'<path d="m9.1 4.4-6 10.3a1 1 0 0 0 .9 1.5h12a1 1 0 0 0 .9-1.5l-6-10.3a1 1 0 0 0-1.8 0ZM10 8.2v3.3m0 2v.1"/>',
+  taskSave:'<path d="M4 3.8h9l3 3V16H4zM7 3.8V8h5V4m-5 12v-5h6v5"/>',
+  taskPriority:'<path d="m5 10 5-5 5 5m-10 5 5-5 5 5"/>',
+  handoff:'<path d="m8.2 11.8 3.6-3.6m-1.4 5.6-1.9 1.9a3 3 0 0 1-4.2-4.2l3.1-3.1a3 3 0 0 1 4.2 0m-2-2.2 1.9-1.9a3 3 0 0 1 4.2 4.2l-3.1 3.1a3 3 0 0 1-4.2 0"/>'
+};
+let activeProject = null;
+let editedProject = null;
+let editedTask = null;
+let editedLabel = null;
+let selection = null;
+let drag = null;
+let suppressClick = null;
+let sequence = 0;
+let railEnd = 0;
+let edaTimer = null;
+let edaDataset;
+let inspectedEdaTask = null;
+let inspectedEdaRecord = null;
+let edaReviewMode = null;
+let setupOpen = false;
+let cooperationScopeKey = null;
+
+const edaSteps = [
+  {id:"profile",title:"字段画像",role:"数据画像",stage:"inspect",needs:[],help:"识别字段、类型和数据规模。"},
+  {id:"quality",title:"质量检查",role:"数据清洗",stage:"inspect",needs:[],help:"检查完全重复、缺失值和同编号冲突。"},
+  {id:"clean",title:"清洗数据",role:"数据清洗",stage:"prepare",needs:["profile","quality"],help:"按检查点确认的规则处理完全重复的行。"},
+  {id:"distribution",title:"分布分析",role:"统计分析",stage:"explore",needs:["clean"],help:"计算清洗后数值字段的分布和统计量。"},
+  {id:"findings",title:"整理发现",role:"统计分析",stage:"explore",needs:["profile","quality","clean","distribution"],help:"汇总观察、适用范围和需要复核的地方。"}
+];
+
+function makeEdaProject() {
+  const roles = [...new Set(edaSteps.map(step => step.role))];
+  const laneForRole = new Map(roles.map((role,index) => [role,bots[index].id]));
+  const project = {
+    id:"eda-orders",name:"订单数据探索",archived:false,placements:{},
+    roles:Object.fromEntries(roles.map(role => [laneForRole.get(role),role])),
+    stages:[
+      {id:"inspect",name:"认识数据",approved:false},
+      {id:"prepare",name:"清洗数据",approved:false},
+      {id:"explore",name:"探索与结论",approved:false}
+    ],
+    tasks:edaSteps.map(({id,title,role,stage,needs,help}) => ({id,title,lane:laneForRole.get(role),stage,needs,help,state:"todo"})),
+    eda:{mode:"ready",results:{},error:""}
+  };
+  project.eda.generatedNames = DotAgentIdentity.planProject(project);
+  project.eda.namingPolicyVersion = DotAgentIdentity.policyVersion;
+  return project;
+}
+
+function idFor(prefix) {
+  return prefix + "-" + Date.now().toString(36) + "-" + (++sequence).toString(36);
+}
+function blankProject(id,name,archived = false) {
+  return {id,name,archived,roles:Object.fromEntries(bots.map(bot => [bot.id,bot.name])),
+    stages:["准备","推进","验收"].map((name,index) => ({id:"stage-" + (index+1),name,approved:false})),tasks:[],placements:{}};
+}
+function readWorkspace() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(storageKey));
+    if (Array.isArray(saved?.projects) && saved.projects.some(p => p && !p.archived)) return saved;
+    // Earlier versions bundled fixed demo boards; carry over custom project names only.
+    const old = JSON.parse(localStorage.getItem("dj-board-workspace-v1"));
+    const originals = {retail:"零售订单探索",funnel:"网站转化漏斗",support:"客服工单分析"};
+    const existing = (old?.projects ?? []).filter(p => p && typeof p.name === "string" && p.name !== originals[p.id]);
+    if (existing.length) {
+      const projects = existing.map(p => blankProject(p.id,p.name,Boolean(p.archived)));
+      if (!projects.some(p => !p.archived)) projects.unshift(blankProject("home","我的项目"));
+      return {active:old.active,projects};
+    }
+  } catch {}
+  return {active:null,projects:[]};
+}
+const workspace = readWorkspace();
+if (DotAgentIdentity.migrateWorkspace(workspace)) {
+  try { localStorage.setItem(storageKey,JSON.stringify(workspace)); } catch {}
+}
+if (!workspace.projects.some(project => project.eda)) {
+  const project = makeEdaProject();
+  workspace.projects.unshift(project);
+  workspace.active = project.id;
+}
+function saveWorkspace() {
+  localStorage.setItem(storageKey,JSON.stringify(workspace));
+}
+DJPeople.initialize(workspace,saveWorkspace);
+function persistWorkspace() {
+  DJPeople.reconcile();
+  try { saveWorkspace(); } catch {}
+}
+function element(tag,className,copy) {
+  const el = document.createElement(tag);
+  el.className = className;
+  if (copy !== undefined) el.textContent = copy;
+  return el;
+}
+function icon(name) {
+  const wrap = element("span","project-icon");
+  wrap.innerHTML = '<svg class="icon" viewBox="0 0 20 20" aria-hidden="true">' + projectIcons[name] + '</svg>';
+  return wrap;
+}
+function button(className,copy,label = copy) {
+  const node = element("button",className,copy);
+  node.type = "button";
+  if (label) node.setAttribute("aria-label",label);
+  return node;
+}
+function report(copy) { announcement.textContent = copy; }
+function defaultEdaAgentName(project,id) {
+  const role = project.roles[id];
+  return project.eda?.generatedNames?.[id] ?? DotAgentIdentity.forRole(role);
+}
+function roleName(id) {
+  if (activeProject.eda) return activeProject.eda.agentNames?.[id] ?? defaultEdaAgentName(activeProject,id);
+  return activeProject.roles[id] ?? bots.find(bot => bot.id === id)?.name;
+}
+function roleFunction(id,project=activeProject) {
+  return project.agentFunctions?.[id] ?? DotAgentIdentity.functionLabel(project.eda ? project.roles[id] : DotAgentIdentity.genericRoles[id]);
+}
+function roleCaption(id,name=roleName(id),record=null) {
+  return name + ' · ' + (record?.agentFunctions?.[id] ?? roleFunction(id));
+}
+function getTask(id) { return activeProject.tasks.find(task => task.id === id); }
+function getStage(id) { return activeProject.stages.find(stage => stage.id === id); }
+function projectStatus(project) {
+  if(project.workflow){const labels={ready:['idle','待开始'],running:['running','执行中'],paused:['idle','已暂停'],waiting:['review','待处理'],error:['review','需重试'],done:['done','已完成']};return labels[project.workflow.mode]??['idle','待开始'];}
+  if (project.eda) {
+    const labels = {ready:["idle","待开始"],running:["running","分析中"],paused:["idle","已暂停"],waiting:["review","待确认"],done:["done","已完成"],error:["review","需重试"]};
+    return labels[project.eda.mode];
+  }
+  const tasks = project.tasks;
+  if (tasks.some(t => t.state === "doing")) return ["running","进行中"];
+  if (project.stages.some(stage => !stage.approved && canApprove(stage,project))) return ["review","待确认"];
+  if (tasks.length && tasks.every(t => t.state === "done")) return ["done","已完成"];
+  return ["idle","待办"];
+}
+function renderProjects() {
+  const list = get("project-list");
+  const archived = get("archive-list");
+  list.replaceChildren();
+  archived.replaceChildren();
+  let archivedCount = 0;
+  for (const project of workspace.projects) {
+    const row = element("li","project-row");
+    const [status,copy] = projectStatus(project);
+    const link = button("project-link",undefined,project.archived ? "恢复项目：" + project.name : project.name + " · " + copy);
+    link.title = project.archived ? "恢复「" + project.name + "」" : project.name;
+    const dot = element("span","project-dot");
+    dot.dataset.status = status;
+    dot.setAttribute("aria-hidden","true");
+    link.append(icon(project.archived ? "restore" : "folder"),element("span","project-name",project.name),dot);
+    if (project === activeProject) {
+      row.classList.add("selected");
+      link.setAttribute("aria-current","page");
+    }
+    link.addEventListener("click",() => {
+      const changed = project.archived ? restoreProject(project.id) : switchProject(project.id);
+      if (changed && !RelayPanels.current) get("project-title").focus();
+    });
+    row.append(link);
+    if (!project.archived) {
+      const more = button("icon-button project-more",undefined,"管理项目：" + project.name);
+      more.title = "管理项目";
+      more.append(icon("more"));
+      more.addEventListener("click",() => openProjectEditor(project));
+      row.append(more);
+    }
+    (project.archived ? archived : list).append(row);
+    if (project.archived) archivedCount++;
+  }
+  get("archive").hidden = !archivedCount;
+  get("archive-label").textContent = "已归档 · " + archivedCount;
+}
+function switchProject(id) {
+  const project = workspace.projects.find(item => item.id === id && !item.archived);
+  if (!project || project === activeProject) return false;
+  const openChat = RelayPanels.current?.classList.contains('wf-person-chat') ? RelayPanels.current.dataset.personId : null;
+  RelayPanels.clear();
+  DJWorkflow.detach();
+  if (drag) finishDrag(null,true);
+  cooperation.cancel();
+  clearCooperationPackets();
+  dotMotion.reset();
+  if (activeProject?.eda?.mode === "running") pauseEda(activeProject,"切换项目，已暂停未完成的任务。");
+  edaReviewMode = null;
+  suppressClick = null;
+  activeProject = project;
+  if(project.workflow?.mode==='running')project.workflow.mode='paused';
+  DJWorkflow.attach(project);
+  for(const [botId,token] of tokens){token.replaceChildren(petGraphic(botId));delete token.dataset.appearance;}
+  inspectedEdaTask = null;
+  inspectedEdaRecord = null;
+  setupOpen = false;
+  if (project.eda?.mode === "running") pauseEda(project,"页面重新打开，已暂停未完成的任务。");
+  workspace.active = id;
+  selection = null;
+  render();
+  DJPeopleUI.paint();
+  if (openChat) DJPersonChat.open({personId:openChat});
+  else if (project.eda?.mode === "ready") openEdaSetup();
+  persistWorkspace();
+  return true;
+}
+function openProjectEditor(project = null) {
+  if(!project){DJWorkflow.create();return;}
+  editedProject = project;
+  get("project-dialog-title").textContent = project ? "管理项目" : "新建项目";
+  get("save-project").textContent = project ? "保存" : "创建";
+  get("archive-project").hidden = !project;
+  get("archive-project").disabled = workspace.projects.filter(item => !item.archived).length <= 1;
+  get("archive-project").title = get("archive-project").disabled ? "至少保留一个项目" : "可在已归档列表中恢复";
+  openName(projectDialog,projectName,project?.name ?? "");
+}
+function openName(dialog,field,value) {
+  field.value = value;
+  field.setCustomValidity("");
+  RelayPanels.open(dialog);
+  field.focus();
+  if (value) field.select();
+}
+function requiredName(field) {
+  const name = field.value.trim();
+  if (!name) {
+    field.setCustomValidity("请输入名称");
+    field.reportValidity();
+  }
+  return name;
+}
+function saveProject(event) {
+  event.preventDefault();
+  const name = requiredName(projectName);
+  if (!name) return;
+  RelayPanels.close(projectDialog);
+  if (editedProject) {
+    editedProject.name = name;
+    render();
+    persistWorkspace();
+  } else {
+    const project = blankProject(idFor("p"),name);
+    workspace.projects.push(project);
+    switchProject(project.id);
+  }
+}
+function archiveProject(id) {
+  const project = workspace.projects.find(item => item.id === id && !item.archived);
+  const fallback = workspace.projects.find(item => item.id !== id && !item.archived);
+  if (!project || !fallback) return false;
+  project.archived = true;
+  if (projectDialog.open) RelayPanels.close(projectDialog);
+  if (project === activeProject) switchProject(fallback.id);
+  else { renderProjects(); persistWorkspace(); }
+  get("archive").open = true;
+  report("已归档「" + project.name + "」");
+  return true;
+}
+function restoreProject(id) {
+  const project = workspace.projects.find(item => item.id === id && item.archived);
+  if (!project) return false;
+  project.archived = false;
+  switchProject(id);
+  report("已恢复「" + project.name + "」");
+  return true;
+}
+function setOptions(field,values,chosen) {
+  field.replaceChildren();
+  for (const [id,name] of values) {
+    const option = element("option","",name);
+    option.value = id;
+    field.append(option);
+  }
+  field.value = chosen ?? values[0][0];
+}
+function openTaskEditor({id,lane,stage} = {}) {
+  editedTask = id ? getTask(id) : null;
+  get("dialog-title").textContent = editedTask ? "任务详情" : "新建任务";
+  get("delete-task").hidden = !editedTask;
+  setOptions(get("task-lane"),bots.map(bot => [bot.id,roleName(bot.id)]),editedTask?.lane ?? lane);
+  setOptions(get("task-stage"),activeProject.stages.map(item => [item.id,item.name]),editedTask?.stage ?? stage);
+  get("task-state").value = editedTask?.state ?? "todo";
+  get("task-notes").value = editedTask?.notes ?? "";
+  openName(taskDialog,get("task-name"),editedTask?.title ?? "");
+}
+function saveTask(event) {
+  event.preventDefault();
+  const title = requiredName(get("task-name"));
+  const lane = get("task-lane").value;
+  const stage = get("task-stage").value;
+  const state = get("task-state").value;
+  if (!title || !getStage(stage) || !bots.some(bot => bot.id === lane) || !Object.hasOwn(stateNames,state)) return;
+  const notes = get("task-notes").value.trim();
+  const task = editedTask ?? {id:idFor("t")};
+  const oldLane = task.lane;
+  const oldStage = task.stage;
+  const changed = task.title !== title || oldLane !== lane || oldStage !== stage || task.state !== state || task.notes !== notes;
+  if (changed) {
+    if (oldStage) getStage(oldStage).approved = false;
+    getStage(stage).approved = false;
+  }
+  if (activeProject.placements[oldLane] === task.id && (oldLane !== lane || state === "todo")) delete activeProject.placements[oldLane];
+  Object.assign(task,{title,lane,stage,state,notes});
+  if (!editedTask) activeProject.tasks.push(task);
+  if (state === "doing") startTask(task);
+  RelayPanels.close(taskDialog);
+  updateSelection(null);
+  render();
+  persistWorkspace();
+  cards.get(task.id)?.hit.focus();
+}
+function removeTask() {
+  if (!editedTask) return;
+  const task = editedTask;
+  getStage(task.stage).approved = false;
+  activeProject.tasks = activeProject.tasks.filter(item => item !== task);
+  if (activeProject.placements[task.lane] === task.id) delete activeProject.placements[task.lane];
+  RelayPanels.close(taskDialog);
+  render();
+  persistWorkspace();
+  report("已删除「" + task.title + "」");
+}
+function openLabelEditor(kind,id) {
+  editedLabel = {kind,id};
+  const isRole = kind === "role";
+  const stage = kind === "stage" && id ? getStage(id) : null;
+  get("label-title").textContent = isRole ? "重命名角色" : stage ? "编辑检查点" : "添加检查点";
+  get("label-caption").textContent = isRole ? "角色名称" : "检查点名称";
+  const remove = get("delete-stage");
+  remove.hidden = !stage;
+  remove.disabled = !stage || activeProject.stages.length <= 1 || activeProject.tasks.some(task => task.stage === id);
+  remove.title = remove.disabled ? "检查点没有任务且还有其他检查点时可以删除" : "删除此检查点";
+  openName(labelDialog,get("label-name"),isRole ? roleName(id) : stage?.name ?? "");
+}
+function saveLabel(event) {
+  event.preventDefault();
+  const name = requiredName(get("label-name"));
+  if (!name) return;
+  const {kind,id} = editedLabel;
+  if (kind === "role") {
+    activeProject.roles[id] = name;
+    DJPeople.syncMember(activeProject,id,['name']);
+  }
+  else if (id) getStage(id).name = name;
+  else activeProject.stages.push({id:idFor("s"),name,approved:false});
+  RelayPanels.close(labelDialog);
+  render();
+  persistWorkspace();
+}
+function removeStage() {
+  if (editedLabel?.kind !== "stage" || !editedLabel.id || get("delete-stage").disabled) return;
+  activeProject.stages = activeProject.stages.filter(stage => stage.id !== editedLabel.id);
+  RelayPanels.close(labelDialog);
+  render();
+  persistWorkspace();
+}
+function canApprove(stage,project = activeProject) {
+  const list = project.tasks.filter(task => task.stage === stage.id);
+  return list.length > 0 && list.every(task => task.state === "done");
+}
+function toggleCheckpoint(id) {
+  const stage = getStage(id);
+  if (!stage || (!stage.approved && !canApprove(stage))) return false;
+  stage.approved = !stage.approved;
+  render();
+  persistWorkspace();
+  report("「" + stage.name + "」" + (stage.approved ? "已通过" : "已撤销确认"));
+  return true;
+}
+function startTask(task) {
+  for (const prior of activeProject.tasks) {
+    if (prior !== task && prior.lane === task.lane && prior.state === "doing") prior.state = "todo";
+  }
+  task.state = "doing";
+  activeProject.placements[task.lane] = task.id;
+}
+function edaPrerequisitesMet(project,task) {
+  return task.needs.every(id => project.tasks.some(item => item.id === id && item.state === "done"));
+}
+function edaCanRun(project,task) {
+  return task.state !== "done" && edaPrerequisitesMet(project,task) &&
+    (task.id !== "clean" || project.stages[0].approved);
+}
+function directDependencies(project,task) {
+  function dependsOn(id,target,seen = new Set()) {
+    if (seen.has(id)) return false;
+    seen.add(id);
+    const candidate = project.tasks.find(item => item.id === id);
+    return candidate?.needs.some(dependency => dependency === target || dependsOn(dependency,target,seen)) ?? false;
+  }
+  return task.needs.filter(id => !task.needs.some(other => other !== id && dependsOn(other,id)))
+    .map(id => project.tasks.find(item => item.id === id)).filter(Boolean);
+}
+function currentCooperationScope() {
+  return activeProject.id + "/" + (activeProject.eda?.trace?.id ?? "setup");
+}
+function clearCooperationPackets() {
+  for (const [packet,timer] of cooperationPackets) {
+    clearTimeout(timer);
+    packet.remove();
+  }
+  cooperationPackets.clear();
+}
+function drawCooperationSignal(event) {
+  if (event.kind !== "handoff" || reduced.matches || agentMotionPaused || document.hidden || activeProject?.eda?.mode !== "running") return;
+  const from = getTask(activeProject.placements[event.from]);
+  const to = getTask(activeProject.placements[event.to]);
+  const fromDock = from && cards.get(from.id)?.dock;
+  const toDock = to && cards.get(to.id)?.dock;
+  if (!fromDock || !toDock) return;
+  clearCooperationPackets();
+  const start = pointOf(fromDock);
+  const finish = pointOf(toDock);
+  const packet = element("span","coop-packet");
+  packet.setAttribute("aria-hidden","true");
+  packet.style.left = start.x + "px";
+  packet.style.top = start.y + "px";
+  packet.style.setProperty("--packet-dx",finish.x-start.x + "px");
+  packet.style.setProperty("--packet-dy",finish.y-start.y + "px");
+  packet.style.setProperty("--packet-duration",event.duration + "ms");
+  packet.style.setProperty("--packet-color",petShapes[event.from].color);
+  board.append(packet);
+  const timer = setTimeout(() => { packet.remove(); cooperationPackets.delete(packet); },event.duration+80);
+  cooperationPackets.set(packet,timer);
+}
+function syncAgentCooperation() {
+  if (!activeProject) return;
+  const scope = currentCooperationScope();
+  if (scope !== cooperationScopeKey) {
+    cooperationScopeKey = scope;
+    cooperation.setScope(scope);
+    clearCooperationPackets();
+  }
+  cooperation.setReducedMotion(reduced.matches);
+  const enabled = !agentMotionPaused && !document.hidden && (activeProject.eda??activeProject.workflow)?.mode !== "paused";
+  cooperation.setActive(enabled);
+  if (!enabled || reduced.matches) clearCooperationPackets();
+  const ids = Object.keys(activeProject.roles);
+  for (const [id,{caption}] of lanes) {
+    let peer = null;
+    const run = activeProject.eda??activeProject.workflow;
+    if (run && !setupOpen && ["running","waiting","paused","error"].includes(run.mode) && drag?.bot.id !== id) {
+      const at = getTask(activeProject.placements[id]);
+      if (at?.state !== "doing" && getTask(run.failedTask)?.lane !== id && !(run.mode === "waiting" && getTask("quality")?.lane === id)) {
+        const next = activeProject.tasks.find(task => task.lane === id && task.state !== "done");
+        peer = next && directDependencies(activeProject,next).find(task => task.state !== "done" && task.lane !== id);
+      }
+    }
+    const direction = peer ? Math.sign(ids.indexOf(peer.lane)-ids.indexOf(id)) : 0;
+    cooperation.wait(id,peer?.lane ?? null,direction);
+    caption.hidden = !peer;
+    caption.textContent = peer ? "等" + roleName(peer.lane) : "";
+    if (activeProject.workflow) {
+      const label = lanes.get(id).label;
+      label.title = peer ? roleCaption(id) + " · 等待" + roleName(peer.lane) : roleCaption(id);
+    }
+  }
+}
+function pauseEda(project,label = "手动暂停。") {
+  if (edaTimer !== null) clearTimeout(edaTimer);
+  edaTimer = null;
+  cooperation.cancel();
+  clearCooperationPackets();
+  project.eda.mode = "paused";
+  edaTrace.add(project,label);
+}
+function resetEda(project) {
+  project.eda.results = {};
+  project.eda.error = "";
+  delete project.eda.failedTask;
+  project.eda.handoffs = [];
+  project.eda.decision = null;
+  delete project.eda.reviewDraft;
+  project.placements = {};
+  project.stages.forEach(stage => { stage.approved = false; });
+  project.tasks.forEach(task => { task.state = "todo"; });
+}
+function renderEdaSetup(project) {
+  const ids = Object.keys(project.roles);
+  get("eda-setup-summary").textContent = ids.length + " 个 Agent · " + project.tasks.length + " 项任务";
+  const list = get("eda-setup-agents");
+  for (const {id} of bots) dotMotion.unregister("setup-" + id);
+  list.replaceChildren();
+  get("eda-setup-error").hidden = true;
+  get("eda-setup-cancel").hidden = project.eda.mode === "ready";
+  for (const id of ids) {
+    const role = project.roles[id];
+    const row = element("div","eda-setup-agent");
+    const avatar = element("button","eda-setup-avatar");
+    avatar.type = 'button';
+    avatar.setAttribute('aria-label','自定义'+roleName(id)+'的外观');
+    avatar.title = '自定义外观';
+    avatar.addEventListener('click',()=>DotCustomizer.open(id,avatar,{name:roleCaption(id,get('agent-name-'+id)?.value.trim() || roleName(id))}));
+    avatar.dataset.pet = id;
+    avatar.append(petGraphic(id));
+    const name = element("label","eda-setup-name");
+    const field = element("span","eda-name-input");
+    const input = element("input","");
+    input.type = "text";
+    input.id = "agent-name-" + id;
+    input.dataset.agent = id;
+    input.maxLength = 16;
+    input.autocomplete = "off";
+    input.value = project.eda.setupDraft?.[id] ?? roleName(id);
+    input.placeholder = defaultEdaAgentName(project,id);
+    input.setAttribute("aria-label",role + " Agent 名字");
+    field.append(input,icon("edit"));
+    name.append(field,element("span","agent-function",roleFunction(id,project)));
+    const titles = project.tasks.filter(task => task.lane === id).map(task => task.title);
+    row.append(avatar,name,element("p","eda-setup-tasks",titles.join(" · ")));
+    list.append(row);
+    dotMotion.register("setup-" + id,avatar);
+    row.addEventListener("pointerenter",() => dotMotion.play("setup-" + id,"hello",1));
+    input.addEventListener("focus",() => dotMotion.play("setup-" + id,"peek",1));
+  }
+}
+function openEdaSetup() {
+  if (setupOpen) return;
+  setupOpen = true;
+  selection = null;
+  renderEdaSetup(activeProject);
+  render();
+  RelayPanels.open(get("eda-setup"));
+  get("eda-setup-title").focus();
+}
+function confirmEdaSetup(event) {
+  event.preventDefault();
+  const project = activeProject;
+  if (!project.eda || !setupOpen) return;
+  const entries = Object.keys(project.roles).map(id => {
+    const input = get("agent-name-" + id);
+    return [id,input.value.trim() || defaultEdaAgentName(project,id)];
+  });
+  if (new Set(entries.map(([,name]) => name.toLocaleLowerCase())).size !== entries.length) {
+    const error = get("eda-setup-error");
+    error.textContent = "请给每个 Agent 一个不同的名字。";
+    error.hidden = false;
+    return;
+  }
+  edaTrace.archive(project);
+  project.eda.agentNames = Object.fromEntries(entries);
+  for (const [lane] of entries) DJPeople.syncMember(project,lane,['name']);
+  delete project.eda.setupDraft;
+  resetEda(project);
+  edaTrace.begin(project,{events:["确认配置，开始分析。"]});
+  project.eda.mode = "ready";
+  RelayPanels.close(get("eda-setup"));
+  startEda(project);
+  get("run-eda").focus();
+}
+function startEda(project = activeProject) {
+  if (project !== activeProject || setupOpen || !project.eda || !["ready","paused","error"].includes(project.eda.mode)) return false;
+  if (project.eda.mode === "ready" && !project.eda.agentNames) return false;
+  const resume = project.eda.mode !== "ready";
+  if (project.eda.mode === "paused") edaTrace.add(project,"继续未完成的任务。");
+  if (project.eda.mode === "error") edaTrace.add(project,"重试未完成的任务。");
+  project.eda.error = "";
+  delete project.eda.failedTask;
+  project.eda.mode = "running";
+  advanceEda(project);
+  if (resume) for (const id of Object.keys(project.roles)) dotMotion.play(id,"retry",2);
+  return true;
+}
+function canRevisitEda(project) {
+  return project.stages[0].approved && ["done","paused","error"].includes(project.eda.mode) &&
+    Boolean(project.eda.results.profile && project.eda.results.quality);
+}
+function approveEda(project = activeProject, duplicates = "remove", revise = false) {
+  if (project !== activeProject || !project.eda || !["remove","keep"].includes(duplicates)) return false;
+  if (revise ? !canRevisitEda(project) : project.eda.mode !== "waiting") return false;
+  if (revise) {
+    const prior = edaTrace.archive(project);
+    for (const task of project.tasks) {
+      if (task.stage === "inspect") continue;
+      delete project.eda.results[task.id];
+      if (project.placements[task.lane] === task.id) delete project.placements[task.lane];
+      task.state = "todo";
+    }
+    for (const task of project.tasks.filter(task => task.stage === "inspect")) project.placements[task.lane] = task.id;
+    edaTrace.begin(project,{parentId:prior?.id,events:["回到检查点，沿用字段画像与质量检查。"]});
+    project.eda.handoffs = [];
+  }
+  delete project.eda.reviewDraft;
+  project.eda.error = "";
+  project.eda.decision = {duplicates};
+  project.stages[0].approved = true;
+  edaTrace.add(project,"确认规则：" + (duplicates === "remove" ? "去重并保留首条" : "保留完全重复的记录") + "。缺失值和编号冲突记录均保留。");
+  project.eda.mode = "running";
+  advanceEda(project);
+  return true;
+}
+function advanceEda(project) {
+  if (project !== activeProject || project.eda.mode !== "running") return;
+  const run = project.eda;
+  const batch = new Map();
+  for (const task of project.tasks) {
+    if (edaCanRun(project,task) && !batch.has(task.lane)) batch.set(task.lane,task);
+  }
+  if (batch.size === 0) {
+    if (project.tasks.every(task => task.state === "done")) {
+      run.mode = "done";
+      edaTrace.add(project,"分析完成。");
+      report("分析完成。可打开任务查看结果。");
+    } else if (!project.stages[0].approved && project.tasks.some(task => task.id === "clean" && edaPrerequisitesMet(project,task))) {
+      run.mode = "waiting";
+      edaTrace.add(project,"质量检查完成，等待核对问题与清洗规则。");
+      report("质量检查完成，等待确认清洗规则。");
+    } else {
+      run.mode = "error";
+      run.error = "无法继续分析。请重新运行。";
+      edaTrace.add(project,"任务依赖未满足，运行停止。");
+    }
+    const focusCheckpoint = run.mode === "waiting" && document.activeElement === get("run-eda");
+    render();
+    if (run.mode === "done") cooperation.finish(Object.keys(project.roles),currentCooperationScope()+"/done");
+    if (run.mode === "waiting") dotMotion.play(project.tasks.find(task => task.id === "quality").lane,"puzzled",2);
+    if (focusCheckpoint) board.querySelector(".eda-approve")?.focus();
+    persistWorkspace();
+    return;
+  }
+  const transfers = [];
+  run.handoffs ??= [];
+  for (const task of batch.values()) {
+    if (task.state !== "doing") {
+      for (const source of directDependencies(project,task)) {
+        const key = source.id + "/" + task.id;
+        if (source.lane === task.lane || source.state !== "done" || run.handoffs.includes(key)) continue;
+        run.handoffs.push(key);
+        transfers.push({from:source.lane,to:task.lane,key:currentCooperationScope()+"/"+key});
+        edaTrace.add(project,roleName(source.lane)+" → "+roleName(task.lane)+" · "+source.title+"交给"+task.title+"。");
+      }
+    }
+    startTask(task);
+  }
+  edaTrace.add(project,(batch.size > 1 ? "并行执行：" : "开始：") + [...batch.values()].map(task => task.title).join("、") + "。");
+  render();
+  const ids = Object.keys(project.roles);
+  for (const transfer of transfers) cooperation.handoff({...transfer,direction:Math.sign(ids.indexOf(transfer.to)-ids.indexOf(transfer.from))});
+  persistWorkspace();
+  // Keep each transition visible while computing every result from the dataset.
+  edaTimer = setTimeout(() => {
+    edaTimer = null;
+    if (project !== activeProject || run.mode !== "running") return;
+    let runningTask;
+    try {
+      edaDataset ??= edaEngine.parse(edaEngine.sampleCsv);
+      for (const task of batch.values()) {
+        runningTask = task;
+        run.results[task.id] = edaEngine.run(task.id,edaDataset,run.results,run.decision);
+        task.state = "done";
+        dotMotion.play(task.lane,"nod",2);
+        edaTrace.add(project,task.title + "完成 · " + run.results[task.id].summary);
+      }
+    } catch (error) {
+      run.mode = "error";
+      run.failedTask = runningTask?.id ?? [...batch.values()][0]?.id;
+      const label = runningTask?.title ?? "读取数据";
+      run.error = "「" + label + "」未完成，可以重试。";
+      edaTrace.add(project,label + "失败：" + String(error?.message ?? "未知错误").slice(0,160));
+      for (const task of batch.values()) if (task.state === "doing") task.state = "todo";
+      render();
+      persistWorkspace();
+      return;
+    }
+    advanceEda(project);
+  },900);
+}
+function assign(botId,taskId) {
+  const task = getTask(taskId);
+  if(activeProject.workflow&&task?.lane===botId)return DJWorkflow.drop(taskId);
+  if (!task || task.lane !== botId || task.state === "done") return false;
+  if (activeProject.eda) {
+    if (setupOpen || !["ready","paused"].includes(activeProject.eda.mode) || !edaCanRun(activeProject,task)) return false;
+    updateSelection(null);
+    return startEda();
+  }
+  startTask(task);
+  updateSelection(null);
+  render();
+  persistWorkspace();
+  land(botId,taskId);
+  report(roleName(botId) + "开始「" + task.title + "」");
+  return true;
+}
+function pointOf(node) {
+  const base = board.getBoundingClientRect();
+  const box = node.getBoundingClientRect();
+  return {x:box.left-base.left+box.width/2,y:box.top-base.top+box.height/2};
+}
+function setPosition(token,{x,y}) {
+  token.style.setProperty("--x",Math.round(x) + "px");
+  token.style.setProperty("--y",Math.round(y) + "px");
+}
+function paintToken(id) {
+  const token = tokens.get(id);
+  const task = getTask(activeProject.placements[id]);
+  token.title=activeProject.workflow?'点击打开对话；沿轨道拖动安排任务或复核':'沿轨道上下拖动';
+  const home = homes.get(id);
+  token.dataset.location = task ? "task" : "home";
+  home.classList.toggle("vacant",Boolean(task));
+  const identity = activeProject.eda ? roleName(id) + "，" + activeProject.roles[id] : roleName(id);
+  token.setAttribute("aria-label",identity + "，" + (task ? task.title + "，" + stateNames[task.state] : "待命"));
+  if (drag?.active && drag.bot.id === id) return;
+  const run = activeProject.eda;
+  let mood = task?.state === "doing" ? "working" : task?.state === "done" ? "done" : "idle";
+  if (run?.mode === "paused" && task?.state === "doing") mood = "paused";
+  if ((run?.mode === "waiting" || edaReviewMode) && getTask("quality")?.lane === id) mood = "review";
+  if (run?.mode === "error" && getTask(run.failedTask)?.lane === id) mood = "error";
+  if(activeProject.workflow)mood=DJWorkflow.mood(id,task);
+  dotMotion.setMood(id,mood);
+  const anchor = pointOf(home);
+  const dock = task && cards.get(task.id)?.dock;
+  const waitingOffset=activeProject.workflow&&task&&['blocked','held'].includes(task.state)?-7:0;
+  setPosition(token,{x:anchor.x,y:dock ? pointOf(dock).y+waitingOffset : anchor.y});
+}
+function layoutPets() {
+  if (!activeProject) return;
+  for (const id of Object.keys(activeProject.roles)) paintToken(id);
+  if (drag?.active) followPointer(drag.lastEvent);
+}
+function updateRailFocus() {
+  const id = drag?.active ? drag.bot.id : selection;
+  for (const [laneId,{lane}] of lanes) lane.classList.toggle("is-active",laneId === id);
+}
+function updateSelection(next) {
+  selection = next;
+  guide.hidden = Boolean(activeProject?.eda && !next);
+  guide.textContent = next ? "已选「" + roleName(next) + "」 · 点击本轨任务" : "沿各自轨道上下拖动";
+  for (const [id,token] of tokens) {
+    token.dataset.selected = String(next === id);
+    token.setAttribute("aria-pressed",String(next === id));
+  }
+  updateRailFocus();
+}
+function issueCount(quality) {
+  return [quality.exactDuplicates,quality.rowsWithMissing,quality.keyConflicts.length].filter(Boolean).length;
+}
+function updateEdaReviewPreview() {
+  const count = activeProject.eda.results.quality.exactDuplicates;
+  edaDataset ??= edaEngine.parse(edaEngine.sampleCsv);
+  const total = edaDataset.rows.length;
+  const after = get("eda-duplicate-rule").value === "remove" ? total - count : total;
+  get("eda-review-preview").textContent = "用于后续分析：" + after + " / " + total + " 行";
+}
+function openEdaReview(revise = false) {
+  const project = activeProject;
+  if (!project.eda || (revise ? !canRevisitEda(project) : project.eda.mode !== "waiting")) return false;
+  const modal = get("eda-review-dialog");
+  if (modal.open) return false;
+  edaReviewMode = revise ? "revise" : "initial";
+  const history = get("eda-history-dialog");
+  let quality = project.eda.results.quality;
+  if (!quality.duplicateExamples) {
+    edaDataset ??= edaEngine.parse(edaEngine.sampleCsv);
+    quality = edaEngine.run("quality",edaDataset);
+  }
+  const list = get("eda-issues");
+  list.replaceChildren();
+  const addIssue = (title,detail) => {
+    const issue = element("section","eda-issue");
+    issue.append(element("h3","",title),element("p","",detail));
+    list.append(issue);
+  };
+  const duplicates = quality.duplicateExamples.map(item => "第 " + item.record + " 条与第 " + item.original + " 条相同").join("；");
+  addIssue("完全重复 · " + quality.exactDuplicates + " 行",duplicates || "按整行字段比较。");
+  const columns = quality.missing.map(column => column.name + " " + column.count + " 个").join("，");
+  addIssue("缺失值 · " + quality.rowsWithMissing + " 行",(columns ? columns + "。" : "") + "保留原记录，各字段按自己的非空值统计。");
+  const conflicts = quality.keyConflicts.flatMap(key => key.examples.map(value => key.name + " " + value)).join("，");
+  const conflictCount = quality.keyConflicts.reduce((total,key) => total + key.count,0);
+  addIssue("同编号冲突 · " + conflictCount + " 组",conflictCount ? (conflicts ? conflicts + "。" : "") + "保留内容不同的记录，行数不等于唯一订单数。" : "未发现内容不同的同编号记录。");
+  const context = get("eda-review-context");
+  context.hidden = !revise;
+  context.textContent = "保留本轮结果，沿用字段画像和质量检查，重新计算后续三项。";
+  const rule = get("eda-duplicate-rule");
+  rule.value = (revise ? project.eda.decision?.duplicates : project.eda.reviewDraft) ?? "remove";
+  get("eda-review-submit").textContent = revise ? "确认并重算" : "确认并继续";
+  updateEdaReviewPreview();
+  RelayPanels.open(modal, {parent: history.open ? history : null});
+  layoutPets();
+  rule.focus();
+  return true;
+}
+function drawStage(stage,index,y) {
+  const tasks = activeProject.tasks.filter(task => task.stage === stage.id);
+  const complete = tasks.filter(task => task.state === "done").length;
+  const row = element("div","milestone");
+  row.dataset.stage = stage.id;
+  row.style.setProperty("--row",y + "px");
+  const heading = element("div","milestone-title");
+  const edit = button("icon-button stage-edit",undefined,"编辑检查点：" + stage.name);
+  edit.title = "编辑检查点";
+  edit.append(icon("edit"));
+  edit.addEventListener("click",() => openLabelEditor("stage",stage.id));
+  heading.append(element("span","number",String(index+1).padStart(2,"0")),element("h2","",stage.name));
+  if (!activeProject.eda&&!activeProject.workflow) heading.append(edit);
+  row.append(heading);
+  if(activeProject.workflow){
+    const info=element('div','stage-detail');
+    if(complete>0&&complete<tasks.length)info.append(element('span','status',complete+' / '+tasks.length));
+    if (stage.requiresApproval && tasks.length && complete === tasks.length && !stage.approved) {
+      const hasRule = Boolean(DJAttention.cleaningDecision(activeProject, stage.id));
+      const approve = button('stage-approve', hasRule ? '核对规则' : '核对产物');
+      approve.addEventListener('click', () => DJAttention.openStage(activeProject, stage.id));
+      info.append(approve);
+    }
+    row.append(info);return row;
+  }
+  if (activeProject.eda) {
+    const waiting = stage.id === "inspect" && activeProject.eda.mode === "waiting";
+    row.dataset.state = waiting ? "review" : complete === tasks.length ? "done" : "ready";
+    if (waiting) {
+      const count = issueCount(activeProject.eda.results.quality);
+      const approve = button("stage-approve eda-approve",count ? "核对 " + count + " 类问题" : "核对数据");
+      approve.addEventListener("click",() => openEdaReview());
+      row.append(approve);
+    } else if (complete > 0) {
+      const info = element("div","stage-detail");
+      const label = complete === tasks.length ? "已完成" : complete + " / " + tasks.length + " 完成";
+      info.append(element("span","status",label));
+      row.append(info);
+    }
+    return row;
+  }
+  if (tasks.length) {
+    const info = element("div","stage-detail");
+    const status = element("span","status",stage.approved ? "已通过" : complete === tasks.length ? "待确认" : complete + " / " + tasks.length + " 完成");
+    row.dataset.state = stage.approved ? "done" : complete === tasks.length ? "review" : "ready";
+    info.append(status);
+    if (stage.approved || complete === tasks.length) {
+      const approve = button("stage-approve",stage.approved ? "撤销" : "通过",(stage.approved ? "撤销确认：" : "通过检查点：") + stage.name);
+      approve.addEventListener("click",() => toggleCheckpoint(stage.id));
+      info.append(approve);
+    }
+    row.append(info);
+  }
+  return row;
+}
+function drawTask(task,y) {
+  const existing = cards.get(task.id);
+  const node = existing?.node ?? element("div","task");
+  node.dataset.task = task.id;
+  node.dataset.state = task.state;
+  node.style.setProperty("--row",y + "px");
+  let label = stateNames[task.state];
+  if(activeProject.workflow)label=DJWorkflow.taskLabel(task);
+  const run = activeProject.eda;
+  if (run) {
+    if (task.state === "todo" && !edaCanRun(activeProject,task)) {
+      node.dataset.state = "blocked";
+      label = edaPrerequisitesMet(activeProject,task) ? "待确认规则" : "等待前序";
+    } else if (task.state === "doing" && run.mode === "paused") label = "已暂停";
+    else if (task.state === "done") label = run.results[task.id]?.summary ?? label;
+  }
+  const hit = existing?.hit ?? button("task-hit");
+  const title = existing?.title ?? element("p","task-title");
+  const meta = existing?.meta ?? element("span","task-meta");
+  const dock = existing?.dock ?? element("span","task-dock");
+  const description = label || stateNames[task.state] || '待执行';
+  hit.setAttribute('aria-label',task.title + '，' + description);
+  hit.title = task.title + ' · ' + description;
+  hit.dataset.hint = description;
+  title.textContent = task.title;
+  if(activeProject.workflow){
+    const glyph = DJWorkflow.taskGlyph(task);
+    if(meta.dataset.glyph!==glyph){meta.replaceChildren(icon(glyph));meta.dataset.glyph=glyph;}
+    meta.setAttribute('aria-hidden','true');
+  }else{
+    delete meta.dataset.glyph;meta.removeAttribute('aria-hidden');meta.textContent=label;
+  }
+  if(!existing){node.append(hit,title,dock,meta);cards.set(task.id,{node,hit,dock,title,meta});}
+  return node;
+}
+function render() {
+  const focusedTask = document.activeElement?.closest?.(".task")?.dataset.task;
+  document.title = "Relay · " + activeProject.name;
+  get("project-title").textContent = activeProject.name;
+  const run = activeProject.eda;
+  const eda = Boolean(run);
+  const workflow = Boolean(activeProject.workflow);
+  const setup = eda && setupOpen;
+  const runButton = get("run-eda");
+  const source = get("eda-source");
+  const error = get("eda-error");
+  runButton.hidden = !eda || setup || run.mode === "waiting";
+  get("eda-history").hidden = !eda || !edaTrace.ensure(activeProject);
+  get("new-task").hidden = eda;
+  get("board-viewport").tabIndex = eda ? -1 : 0;
+  source.hidden = !eda;
+  error.hidden = !run?.error;
+  error.textContent = run?.error ?? "";
+  if (eda) {
+    const labels = {ready:"运行分析",running:"暂停",paused:"继续分析",waiting:"待确认规则",done:"重新分析",error:"重试未完成项"};
+    runButton.textContent = labels[run.mode];
+    runButton.disabled = run.mode === "waiting";
+    source.textContent = "orders.csv · 模拟数据";
+  }
+  board.classList.toggle("is-eda",eda||workflow);
+  board.classList.toggle("is-workflow",workflow);
+  board.style.setProperty("--lane-count",Object.keys(activeProject.roles).length);
+  for(const [id,card] of cards)if(!activeProject.tasks.some(task=>task.id===id)){card.node.remove();cards.delete(id);}
+  const stages = get("milestones");
+  stages.replaceChildren();
+  for (const [id,{lane,label,body}] of lanes) {
+    const visible = Object.hasOwn(activeProject.roles,id);
+    lane.hidden = !visible;
+    tokens.get(id).hidden = !visible;
+    if (visible) {
+      dotMotion.register(id,tokens.get(id));
+      cooperation.register(id,tokens.get(id));
+    } else {
+      cooperation.unregister(id);
+      dotMotion.unregister(id);
+    }
+    for(const child of [...body.children])if(!child.classList.contains('task')||!activeProject.tasks.some(task=>task.id===child.dataset.task&&task.lane===id))child.remove();
+    if (!visible) continue;
+    label.classList.toggle("eda-role",eda||workflow);
+    label.setAttribute("aria-disabled","false");
+    label.tabIndex = 0;
+    label.title = roleCaption(id);
+    const roleText = roleFunction(id);
+    label.replaceChildren(element('span','agent-codename',roleName(id)),element('span','agent-function',workflow ? roleText : '· '+roleText));
+    label.setAttribute("aria-label","与" + roleName(id) + "私聊");
+    lane.setAttribute("aria-label",eda ? roleName(id) + "，" + activeProject.roles[id] : roleName(id));
+  }
+  let rowY = workflow ? 94 : 132;
+  activeProject.stages.forEach((stage,index) => {
+    stages.append(drawStage(stage,index,rowY));
+    const rowStep=104;
+    let tallest = 1;
+    for (const [id,{lane,body}] of lanes) {
+      if (lane.hidden) continue;
+      const column = activeProject.tasks.filter(task => task.stage === stage.id && task.lane === id);
+      tallest = Math.max(tallest,column.length);
+      if (column.length) {
+        column.forEach((task,offset) => {const card=drawTask(task,rowY+offset*rowStep);if(card.parentElement!==body)body.append(card);});
+      } else if (!eda&&!workflow) {
+        const add = button("slot-add",undefined,"新建任务：" + roleName(id) + " · " + stage.name);
+        add.title = "新建任务";
+        add.style.setProperty("--row",rowY + "px");
+        add.addEventListener("click",() => openTaskEditor({lane:id,stage:stage.id}));
+        body.append(add);
+      }
+    }
+    railEnd = rowY + (tallest-1)*rowStep + 45.5;
+    rowY += tallest*rowStep+30;
+  });
+  if (!eda&&!workflow) {
+    const addStage = button("add-stage",undefined,"添加检查点");
+    addStage.append(icon("plus"),element("span","","添加检查点"));
+    addStage.style.top = rowY - 10 + "px";
+    addStage.addEventListener("click",() => openLabelEditor("stage"));
+    stages.append(addStage);
+  }
+  board.style.height = rowY + (eda ? 0 : 42) + "px";
+  updateSelection(selection);
+  layoutPets();
+  syncAgentCooperation();
+  renderProjects();
+  DJWorkflow.paint();
+  DJAttention.paint(activeProject, setup);
+  if (focusedTask && !setup && document.activeElement===document.body) cards.get(focusedTask)?.hit.focus({preventScroll:true});
+  if (eda && get("eda-result-dialog").open && inspectedEdaTask && !inspectedEdaRecord) renderEdaResult(inspectedEdaTask);
+  if (eda && get("eda-history-dialog").open) renderEdaHistory();
+}
+
+const edaHistoryDateFormat = new Intl.DateTimeFormat("zh-CN", {
+  month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23"
+});
+const edaHistoryTimeFormat = new Intl.DateTimeFormat("zh-CN", {
+  hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23"
+});
+
+function openEdaHistory(preferredRunId, parent) {
+  if (!activeProject?.eda) return;
+  renderEdaHistory(preferredRunId ?? edaTrace.ensure(activeProject)?.id);
+  const dialog = get("eda-history-dialog");
+  if (!dialog.open) RelayPanels.open(dialog, {parent});
+  const field = get("eda-history-run");
+  if (!field.disabled) field.focus();
+}
+
+function renderEdaHistory(preferredRunId) {
+  const project = activeProject;
+  const records = edaTrace.list(project);
+  const currentId = project?.eda?.trace?.id;
+  const field = get("eda-history-run");
+  const meta = get("eda-history-meta");
+  const results = get("eda-history-results");
+  const timeline = get("eda-events");
+  const revisit = get("eda-revisit");
+  const requestedId = typeof preferredRunId === "string" ? preferredRunId : field.value;
+  const record = records.find(run => run.id === requestedId) ?? records[0];
+  const focusedTask = document.activeElement?.dataset?.historyTask;
+  renderComparison(record,records);
+  results.replaceChildren();
+  timeline.replaceChildren();
+  results.hidden = !record;
+  if (timeline.parentElement) timeline.parentElement.hidden = !record;
+  field.disabled = !record;
+  revisit.hidden = true;
+
+  if (!record) {
+    setOptions(field, [["", "暂无运行"]]);
+    meta.textContent = "开始分析后可在这里查看结果和过程。";
+    return null;
+  }
+
+  const options = records.map((run, index) => {
+    const label = run.id === currentId ? "本次运行" : "历史 " + (index + Number(!currentId));
+    const time = run.startedAt ? edaHistoryDateFormat.format(new Date(run.startedAt)) : "旧记录";
+    return [run.id, label + " · " + time];
+  });
+  setOptions(field, options, record.id);
+
+  const status = projectStatus({eda: record})?.[1] ?? record.mode;
+  const details = [status];
+  if (record.decision?.duplicates === "remove") details.push("去重，保留首条");
+  if (record.decision?.duplicates === "keep") details.push("保留完全重复记录");
+  const parentOption = options.find(([id]) => id === record.parentId);
+  if (parentOption) details.push("沿用「" + parentOption[1] + "」的检查");
+  meta.textContent = details.join(" · ");
+
+  let restoredFocus = null;
+  for (const [id, result] of Object.entries(record.results)) {
+    const task = getTask(id);
+    if (!task) continue;
+    const agentName = roleCaption(task.lane,DotAgentIdentity.historicalName(project,task.lane,record),record);
+    const row = element("li", "");
+    const link = button("eda-history-result", undefined, [task.title, result.summary, agentName].filter(Boolean).join("，"));
+    link.dataset.historyTask = id;
+    link.append(element("span", "", task.title), element("span", "", result.summary ?? "查看"));
+    link.addEventListener("click", () => openHistoricalResult(id, record));
+    row.append(link);
+    results.append(row);
+    if (id === focusedTask) restoredFocus = link;
+  }
+  if (!results.children.length) results.append(element("li", "", "暂无结果"));
+  if (restoredFocus) restoredFocus.focus();
+
+  for (const event of record.events) {
+    const row = element("li", "eda-event");
+    const time = element(event.at ? "time" : "span", "eda-event-time", event.at ? edaHistoryTimeFormat.format(new Date(event.at)) : "—");
+    if (event.at) time.setAttribute("datetime", event.at);
+    else time.setAttribute("aria-label", "时间未记录");
+    row.append(time, element("span", "", DotAgentIdentity.historicalEvent(project,record,event.label)));
+    timeline.append(row);
+  }
+  if (!record.events.length) timeline.append(element("li", "", "暂无过程记录"));
+
+  revisit.hidden = setupOpen || record.id !== currentId || !["done", "paused", "error"].includes(record.mode) ||
+    !project.stages[0]?.approved || !record.results.profile || !record.results.quality;
+  return record;
+}
+
+function renderComparison(record,records) {
+  const panel=get("eda-compare"), body=get("eda-compare-body");
+  body.replaceChildren();
+  const previous=record && (records.find(item=>item.id===record.parentId) ?? records[records.indexOf(record)+1]);
+  panel.hidden=!previous;
+  if(!previous)return;
+  const table=element("table","eda-comparison"), head=element("tr","");
+  for(const label of ["产物","上一版","这一版"])head.append(element("th","",label));
+  const thead=element("thead","");thead.append(head);table.append(thead);
+  const tbody=element("tbody","");
+  for(const task of activeProject.tasks){
+    const old=previous.results[task.id], next=record.results[task.id];
+    if(!old&&!next)continue;
+    const row=element("tr","");
+    const same=old&&next&&old.summary===next.summary&&old.detail===next.detail;
+    row.append(element("td","",task.title),element("td","",old?.summary??"尚未生成"),element("td","",same?"一致":next?.summary??"尚未生成"));
+    if(old&&next&&!same&&old.summary===next.summary)row.lastChild.textContent+=" · 内容已更新";
+    tbody.append(row);
+  }
+  table.append(tbody);body.append(table);
+}
+function renderEdaResult(id,record = null,view = get("eda-result-dialog")) {
+  const task = getTask(id);
+  const run = record ?? activeProject.eda;
+  const result = run.results[id];
+  view.querySelector("h2").textContent = task.title;
+  view.querySelector(".eda-result-meta").textContent = roleCaption(task.lane,record ? DotAgentIdentity.historicalName(activeProject,task.lane,record) : roleName(task.lane),record);
+  const state = record?.taskStates[id] ?? task.state;
+  const prerequisites = task.needs.filter(dependency => record ? !record.results[dependency] : getTask(dependency)?.state !== "done");
+  let summary = state === "doing" && run.mode === "paused" ? "已暂停" : stateNames[state];
+  let detail = task.help;
+  if (state === "todo" && prerequisites.length) {
+    summary = "等待前序";
+    detail = "需要先完成" + prerequisites.map(dependency => "「" + getTask(dependency).title + "」").join("、") + "。";
+  } else if (state === "todo" && id === "clean" && !activeProject.stages[0].approved) {
+    summary = "待确认规则";
+    detail = "在「认识数据」检查点核对问题并确认规则。";
+  }
+  view.querySelector(".eda-result-summary").textContent = result?.summary ?? summary;
+  view.querySelector(".eda-detail").textContent = result?.detail ?? detail;
+  const io=view.querySelector(".eda-io");io.replaceChildren();
+  const inputs=element("dd","");
+  const dependencies=directDependencies(activeProject,task);
+  if(!dependencies.length)inputs.append(element("span","","orders.csv · 100 行 · 模拟数据"));
+  for(const dep of dependencies){
+    if(run.results[dep.id]){const link=button("",undefined,"查看输入："+dep.title);link.textContent=dep.title;link.addEventListener("click",()=>openEdaInput(dep.id,record,view));inputs.append(link);}
+    else inputs.append(element("span","",dep.title+" · 待生成"));
+  }
+  io.append(element("dt","","输入"),inputs,element("dt","","产物"),element("dd","",result?task.title+" · "+result.summary:"尚未生成"));
+  const figure = view.querySelector(".eda-chart");
+  figure.replaceChildren();
+  figure.hidden = !result?.chart?.bins.length;
+  if (figure.hidden) return;
+  const {label,bins} = result.chart;
+  const max = Math.max(...bins.map(bin => bin.count),1);
+  const format = new Intl.NumberFormat("zh-CN",{maximumFractionDigits:2});
+  figure.append(element("figcaption","",label + " · 各区间记录数"));
+  for (const {lower,upper,count} of bins) {
+    const row = element("div","eda-bar-row");
+    const bar = element("span","eda-bar");
+    bar.style.width = count / max * 100 + "%";
+    bar.setAttribute("aria-hidden","true");
+    const range = lower === upper ? format.format(lower) : format.format(lower) + "–" + format.format(upper);
+    row.append(element("span","",range),bar,element("span","eda-bar-count",String(count)));
+    figure.append(row);
+  }
+}
+function openEdaInput(id,record,parent) {
+  const view = get("eda-result-dialog").cloneNode(false);
+  view.removeAttribute("id");
+  view.removeAttribute("open");
+  view.removeAttribute("aria-labelledby");
+  for (const field of get("eda-result-dialog").children) {
+    const copy = field.cloneNode(false);
+    copy.removeAttribute("id");
+    view.append(copy);
+  }
+  view.setAttribute("aria-label",getTask(id).title);
+  renderEdaResult(id,record,view);
+  view.addEventListener("relay-panel-dismiss",()=>view.remove(),{once:true});
+  RelayPanels.open(view,{parent});
+}
+function openTaskDetails(id) {
+  if(activeProject.workflow){DJWorkflow.openTask(id);return;}
+  if (!activeProject.eda) {
+    openTaskEditor({id});
+    return;
+  }
+  inspectedEdaTask = id;
+  inspectedEdaRecord = null;
+  renderEdaResult(id);
+  const modal = get("eda-result-dialog");
+  if (!modal.open) RelayPanels.open(modal);
+}
+function openHistoricalResult(id,record) {
+  if (!record.results[id]) return;
+  const history = get("eda-history-dialog");
+  inspectedEdaTask = id;
+  inspectedEdaRecord = record;
+  renderEdaResult(id,record);
+  if(!get("eda-result-dialog").open)RelayPanels.open(get("eda-result-dialog"), {parent: history.open ? history : null});
+}
+function land(botId,taskId) {
+  dotMotion.play(botId,"settle",2);
+  if (reduced.matches || agentMotionPaused || document.hidden) return;
+  const ring = element("span","fx ring");
+  const p = pointOf(cards.get(taskId).dock);
+  ring.style.left = p.x + "px";
+  ring.style.top = p.y + "px";
+  ring.style.setProperty("--particle",petShapes[botId].color);
+  ring.setAttribute("aria-hidden","true");
+  board.append(ring);
+  setTimeout(() => ring.remove(),520);
+}
+function projected(event,active) {
+  const box = board.getBoundingClientRect();
+  const origin = pointOf(homes.get(active.bot.id));
+  const y = Math.max(origin.y,Math.min(railEnd,event.clientY-box.top-active.offsetY));
+  return {x:origin.x,y};
+}
+function findTarget(id,y) {
+  const top = board.getBoundingClientRect().top;
+  for (const task of activeProject.tasks) {
+    if (task.lane !== id || (task.state === "done"&&!activeProject.workflow)) continue;
+    if (activeProject.eda && (!["ready","paused"].includes(activeProject.eda.mode) || !edaCanRun(activeProject,task))) continue;
+    const node = cards.get(task.id)?.node;
+    if (!node) continue;
+    const rect = node.getBoundingClientRect();
+    if (y >= rect.top-top && y <= rect.top-top+rect.height) return node;
+  }
+  return null;
+}
+function followPointer(event) {
+  const p = projected(event,drag);
+  setPosition(drag.token,p);
+  const target = findTarget(drag.bot.id,p.y);
+  if (drag.target === target) return;
+  drag.target?.classList.remove("drop-ready");
+  target?.classList.add("drop-ready");
+  drag.target = target;
+}
+function pickup(event) {
+  if (event.button !== 0 || !event.isPrimary || drag) return;
+  const token = event.target.closest(".pet-token");
+  if (!token) return;
+  suppressClick = null;
+  drag = {bot:bots.find(bot => bot.id === token.dataset.pet),token,id:event.pointerId,
+    x:event.clientX,y:event.clientY,offsetY:event.clientY-board.getBoundingClientRect().top-pointOf(token).y,
+    active:false,moved:false,target:null,lastEvent:event};
+  token.setPointerCapture(event.pointerId);
+}
+function moveDrag(event) {
+  if (!drag || drag.id !== event.pointerId) return;
+  drag.lastEvent = event;
+  drag.moved ||= Math.hypot(event.clientX-drag.x,event.clientY-drag.y) >= 5;
+  if (!drag.active) {
+    if (Math.abs(event.clientY-drag.y) < 5) return;
+    drag.active = true;
+    cooperation.cancel();
+    cooperation.wait(drag.bot.id,null,0);
+    clearCooperationPackets();
+    document.body.classList.add("dragging");
+    drag.token.classList.add("drag-avatar");
+    dotMotion.setMood(drag.bot.id,"dragging");
+    updateRailFocus();
+  }
+  event.preventDefault();
+  followPointer(event);
+}
+function finishDrag(event,canceled) {
+  if (!drag || (event && drag.id !== event.pointerId)) return;
+  const active = drag;
+  const target = active.active && !canceled && event ? findTarget(active.bot.id,projected(event,active).y) : null;
+  drag = null;
+  active.target?.classList.remove("drop-ready");
+  active.token.classList.remove("drag-avatar");
+  document.body.classList.remove("dragging");
+  if (active.token.hasPointerCapture(active.id)) active.token.releasePointerCapture(active.id);
+  if (active.moved) suppressClick = active.token;
+  updateRailFocus();
+  if (active.active && !(target && assign(active.bot.id,target.dataset.task))) {
+    paintToken(active.bot.id);
+    dotMotion.play(active.bot.id,canceled ? "settle" : "oops",2);
+  }
+  syncAgentCooperation();
+}
+
+for (const bot of bots) {
+  const lane = element("section","lane");
+  const head = element("div","lane-head");
+  const home = element("div","home-slot");
+  const label = button("agent-name lane-name",bot.name);
+  label.title = "打开成员私聊";
+  label.addEventListener("click",() => DJWorkflow.openAgent(bot.id));
+  const body = element("div","lane-body");
+  const caption = element("p","cooperation-caption");
+  caption.id = "cooperation-caption-" + bot.id;
+  caption.hidden = true;
+  head.append(home,label,caption);
+  lane.append(head,body);
+  homes.set(bot.id,home);
+  lanes.set(bot.id,{lane,label,caption,body});
+  board.append(lane);
+  const token = button("pet-token",undefined,bot.name);
+  token.dataset.pet = bot.id;
+  token.dataset.mood = "idle";
+  token.setAttribute("aria-describedby",caption.id);
+  token.title = "沿轨道上下拖动";
+  token.append(petGraphic(bot.id));
+  token.addEventListener("pointerenter",() => dotMotion.play(bot.id,"hello",1));
+  token.addEventListener("focus",() => dotMotion.play(bot.id,"hello",1));
+  tokens.set(bot.id,token);
+  token.addEventListener('dblclick',()=>{if(activeProject.workflow&&activeProject.placements[bot.id])DJWorkflow.openTask(activeProject.placements[bot.id]);});
+}
+board.append(...tokens.values());
+board.addEventListener("pointerdown",pickup);
+board.addEventListener("pointermove",moveDrag);
+board.addEventListener("pointerup",event => finishDrag(event,false));
+board.addEventListener("pointercancel",event => finishDrag(event,true));
+board.addEventListener("lostpointercapture",event => finishDrag(event,true));
+board.addEventListener("click",event => {
+  const token = event.target.closest(".pet-token");
+  if (token) {
+    if (suppressClick === token && event.detail !== 0) { suppressClick = null; return; }
+    if(activeProject.workflow||activeProject.eda)DJWorkflow.openAgent(token.dataset.pet);
+    else updateSelection(selection === token.dataset.pet ? null : token.dataset.pet);
+    dotMotion.play(token.dataset.pet,"peek",2);
+    return;
+  }
+  const node = event.target.closest(".task-hit")?.closest(".task");
+  if (!node) return;
+  const task = getTask(node.dataset.task);
+  if (!selection) openTaskDetails(task.id);
+  else if (task.lane !== selection) report("只能选择「" + roleName(selection) + "」轨道上的任务。");
+  else if (!assign(selection,task.id)) { updateSelection(null); openTaskDetails(task.id); }
+});
+document.addEventListener("keydown",event => {
+  if (event.key !== "Escape") return;
+  if (drag) finishDrag(null,true);
+  else if (selection) updateSelection(null);
+});
+get("new-project").addEventListener("click",() => openProjectEditor());
+get('workflow-run').addEventListener('click',()=>DJWorkflow.run());
+get('workflow-records').addEventListener('click',()=>DJWorkflow.openOverview());
+get('workflow-replan').addEventListener('click',()=>DJWorkflow.create(activeProject,get('project-options-dialog')));
+get("project-form").addEventListener("submit",saveProject);
+get("cancel-project").addEventListener("click",() => RelayPanels.close(projectDialog));
+get("archive-project").addEventListener("click",() => { if (editedProject) archiveProject(editedProject.id); });
+get("new-task").addEventListener("click",() => openTaskEditor());
+get("run-eda").addEventListener("click",() => {
+  if (!activeProject.eda) return;
+  const mode = activeProject.eda.mode;
+  if (mode === "running") {
+    pauseEda(activeProject);
+    render();
+    persistWorkspace();
+  } else if (mode === "paused" || mode === "error") startEda();
+  else if (mode !== "waiting") openEdaSetup();
+});
+get("eda-setup-form").addEventListener("submit",confirmEdaSetup);
+get("eda-setup-form").addEventListener("input",event => {
+  get("eda-setup-error").hidden = true;
+  const id = event.target?.dataset?.agent;
+  if (!activeProject.eda || !Object.hasOwn(activeProject.roles,id)) return;
+  activeProject.eda.setupDraft ??= {};
+  activeProject.eda.setupDraft[id] = event.target.value;
+  persistWorkspace();
+});
+get("eda-setup-cancel").addEventListener("click",() => {
+  if (!activeProject.eda || activeProject.eda.mode === "ready") return;
+  delete activeProject.eda.setupDraft;
+  RelayPanels.close(get("eda-setup"));
+  persistWorkspace();
+});
+get("eda-setup").addEventListener("relay-panel-dismiss",() => {
+  setupOpen = false;
+  for (const {id} of bots) dotMotion.unregister("setup-" + id);
+  render();
+});
+get("eda-history").addEventListener("click",() => openEdaHistory(undefined,get("project-options-dialog")));
+get("eda-history-run").addEventListener("change",() => renderEdaHistory());
+get("eda-history-dialog").addEventListener("relay-panel-resume",() => renderEdaHistory());
+get("eda-revisit").addEventListener("click",() => openEdaReview(true));
+get("eda-duplicate-rule").addEventListener("change",() => {
+  if (edaReviewMode === "initial") {
+    activeProject.eda.reviewDraft = get("eda-duplicate-rule").value;
+    persistWorkspace();
+  }
+  updateEdaReviewPreview();
+});
+get("eda-review-form").addEventListener("submit",event => {
+  event.preventDefault();
+  if (!edaReviewMode || !approveEda(activeProject,get("eda-duplicate-rule").value,edaReviewMode === "revise")) return;
+  edaReviewMode = null;
+  RelayPanels.close(get("eda-review-dialog"));
+});
+get("eda-review-cancel").addEventListener("click",() => RelayPanels.close(get("eda-review-dialog")));
+get("eda-review-dialog").addEventListener("relay-panel-dismiss",() => {
+  edaReviewMode = null;
+  layoutPets();
+});
+get("task-form").addEventListener("submit",saveTask);
+get("cancel-task").addEventListener("click",() => RelayPanels.close(taskDialog));
+get("delete-task").addEventListener("click",removeTask);
+get("label-form").addEventListener("submit",saveLabel);
+get("cancel-label").addEventListener("click",() => RelayPanels.close(labelDialog));
+get("delete-stage").addEventListener("click",removeStage);
+for (const field of [projectName,get("task-name"),get("label-name")]) field.addEventListener("input",() => field.setCustomValidity(""));
+function syncAgentMotion() {
+  DJWorkflow.syncMotion();
+  dotMotion.setReducedMotion(reduced.matches);
+  dotMotion.setActive(!agentMotionPaused && !document.hidden);
+  syncAgentCooperation();
+  const toggle = get("agent-motion-toggle");
+  const message = reduced.matches ? "已跟随系统减少动态" : agentMotionPaused ? "继续角色动作" : "暂停角色动作";
+  toggle.disabled = reduced.matches;
+  toggle.title = message;
+  toggle.setAttribute("aria-label",message);
+  toggle.setAttribute("aria-pressed",String(agentMotionPaused));
+  get("agent-motion-icon").setAttribute("d",agentMotionPaused ? "M7 5l8 5-8 5Z" : "M7 5v10M13 5v10");
+}
+get("agent-motion-toggle").addEventListener("click",() => {
+  agentMotionPaused = !agentMotionPaused;
+  try { localStorage.setItem("dj-board-agent-motion",agentMotionPaused ? "paused" : "active"); } catch {}
+  syncAgentMotion();
+});
+document.addEventListener("visibilitychange",syncAgentMotion);
+reduced.addEventListener("change",syncAgentMotion);
+window.addEventListener("pagehide",() => {
+  dotMotion.setActive(false);
+  cooperation.setActive(false);
+  clearCooperationPackets();
+});
+window.addEventListener("pageshow",syncAgentMotion);
+syncAgentMotion();
+const moreOptions=document.getElementById('board-more');
+const projectOptions = get('project-options-dialog');
+moreOptions.querySelector('summary').addEventListener('click',event=>{
+  event.preventDefault();
+  if (projectOptions.open) RelayPanels.close(projectOptions);
+  else RelayPanels.open(projectOptions);
+  moreOptions.open=projectOptions.open;
+});
+projectOptions.addEventListener('relay-panel-dismiss',()=>{moreOptions.open=false;});
+const sidebarToggle=document.getElementById('sidebar-toggle');
+const executionProvider=document.getElementById('execution-provider');
+executionProvider.addEventListener('change',()=>{
+  if(!activeProject?.workflow)return;
+  DJWorkflow.getRuntime()?.pause();
+  activeProject.workflow.source=executionProvider.value;
+  persistWorkspace();render();
+});
+if(location.protocol!=='file:')fetch('/api/config').then(r=>r.json()).then(config=>{
+  window.DJExecutionConfig=config;
+  render();
+}).catch(()=>{});
+function setSidebarCollapsed(collapsed){
+  document.querySelector('.app-frame').classList.toggle('sidebar-collapsed',collapsed);
+  sidebarToggle.setAttribute('aria-expanded',String(!collapsed));
+  sidebarToggle.setAttribute('aria-label',collapsed?'展开项目栏':'收起项目栏');
+  sidebarToggle.title=collapsed?'展开项目栏':'收起项目栏';
+  try{localStorage.setItem('dj-board-sidebar',collapsed?'collapsed':'expanded');}catch{}
+  requestAnimationFrame(layoutPets);
+}
+sidebarToggle.addEventListener('click',()=>setSidebarCollapsed(sidebarToggle.getAttribute('aria-expanded')==='true'));
+try{setSidebarCollapsed(localStorage.getItem('dj-board-sidebar')==='collapsed');}catch{}
+new ResizeObserver(layoutPets).observe(board);
+// During a panel resize the rail itself moves; tokens must follow its geometry
+// immediately instead of chasing a target with a second transform transition.
+const resizingFrame=document.querySelector('.app-frame'),layoutTransitions=new Set();let railLayoutFrame=null;
+function followResizingRails(){railLayoutFrame=null;if(!layoutTransitions.size)return;layoutPets();railLayoutFrame=requestAnimationFrame(followResizingRails);}
+resizingFrame.addEventListener('transitionrun',event=>{if(event.target!==resizingFrame)return;layoutTransitions.add(event.propertyName);document.body.classList.add('layout-shifting');if(railLayoutFrame===null)railLayoutFrame=requestAnimationFrame(followResizingRails);});
+for(const type of ['transitionend','transitioncancel'])resizingFrame.addEventListener(type,event=>{if(event.target!==resizingFrame)return;layoutTransitions.delete(event.propertyName);if(!layoutTransitions.size){document.body.classList.remove('layout-shifting');layoutPets();}});
+  if (!switchProject(workspace.active)) switchProject(workspace.projects.find(project => !project.archived).id);
+  DJPeopleUI.init();
+</script>
+<script src="workflow-settings.js"></script>
+</body>
+</html>

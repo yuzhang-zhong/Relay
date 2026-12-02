@@ -2,7 +2,7 @@
 const {app,BrowserWindow,Menu,dialog,protocol,net,shell,safeStorage}=require('electron');
 const fs=require('node:fs/promises'),path=require('node:path');
 const {pathToFileURL}=require('node:url');
-const {validateOutput,prompt}=require('../server.cjs');
+const {validateOutput,prompt,resolveStaticPath}=require('../server.cjs');
 const {createCodexProvider}=require('./codex-provider.cjs');
 const {createApiProvider,API_PROVIDERS,chatModelSupported}=require('./api-provider.cjs');
 const {createProviderStore}=require('./provider-store.cjs');
@@ -10,7 +10,7 @@ const {createRequestQueue}=require('./request-queue.cjs');
 const {createExecutionRouter}=require('./execution-router.cjs');
 const {createFolders}=require('./project-folder.cjs');
 const {createStore,validate:validateSettings}=require('./settings-store.cjs');
-const root=path.resolve(__dirname,'..'),origin='djboard://app';
+const origin='djboard://app';
 app.setName('Relay');
 // Keep the established storage location across the public rename.
 app.setPath('userData',path.join(app.getPath('appData'),'DJ Board'));
@@ -91,9 +91,8 @@ async function route(request){
       activeRequests++;try{const output=await executionRouter.run(body.operation,body.input,request.signal);if(body.operation==='execute'&&body.input.folder?.id&&!request.signal.aborted){try{output.savedFile=await folders.save(body.input.folder.id,body.input.task,output);}catch(e){output.saveError='产物已生成，但保存失败：'+e.message;}}return json({source:'api',output});}finally{activeRequests--;}
     }
     if(request.method!=='GET')return new Response('',{status:405});
-    const relative=decodeURIComponent(url.pathname==='/'?'/DJ Board - 桌宠原型.html':url.pathname);
-    const target=path.resolve(root,'.'+relative);
-    if(!target.startsWith(root+path.sep)||relative.split(/[\\/]/).some(p=>p.startsWith('.'))||!['.html','.js','.css','.svg','.png','.jpg','.mp4','.json','.md'].includes(path.extname(target)))return new Response('',{status:403});
+    const target=resolveStaticPath(url.pathname);
+    if(!target||!['.html','.js','.css','.svg','.png','.jpg','.mp4','.json','.md'].includes(path.extname(target)))return new Response('',{status:403});
     return net.fetch(pathToFileURL(target).href);
   }catch(e){return json({error:{code:e.code||'REQUEST_FAILED',message:e.status?e.message:'请求未完成'}},e.status||500);}
 }

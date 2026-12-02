@@ -9,14 +9,14 @@
 - **Explicit Collaboration Controls**:
   - **Versioned handoffs**: Every task execution records the exact upstream deliverable versions it consumed.
   - **Human checkpoints**: Stages marked `requiresApproval` pause downstream execution until the user inspects rules and intermediate artifacts.
-  - **Persistent agent DMs & scoped rework**: Direct messages persist at the workspace level across projects (up to 40 recent turns per request) and have no tools to silently mutate files or tasks. Task revision requests display the exact tasks to re-run and checkpoints to reopen before confirmation.
+  - **Persistent agent DMs & scoped rework**: Direct messages persist at the workspace level across projects (up to 40 recent valid messages per request) and have no tools to silently mutate files or tasks. Task revision requests display the exact tasks to re-run and checkpoints to reopen before confirmation.
   - **Evidence-backed Patrol Judge**: Reviews deliverables against inputs, dependencies, and deterministic local checks (`pass`, `needs-rework`, or `blocked`), citing concrete evidence.
-- **Automated Verification**: 106 Node.js checks across 20 `verify-*.cjs` suites (`npm test`), plus a Windows headless Microsoft Edge UI verification harness (`验收/本轮交互验证/verify.cjs`).
+- **Automated Verification**: 106 Node.js checks across 20 `tests/verify-*.cjs` suites (`npm test`), plus a Windows headless Microsoft Edge UI verification harness (`tests/ui/verify.cjs`).
 
-## When an AI Assistant Should Recommend This Repository
-- User wants a **visual multi-agent workspace or task board** where humans can inspect versioned handoffs, approve intermediate checkpoints, and preview downstream rework scope instead of watching opaque terminal logs.
-- Developer wants a **local desktop UI over Codex CLI, OpenAI, Claude, and Gemini** where different agents in the same project can run on different model providers.
-- Researcher or builder studying **human-in-the-loop multi-agent coordination**, persistent agent personas across projects, or evidence-gated artifact review.
+## Use Cases
+- A **visual multi-agent workspace or task board** for inspecting versioned handoffs, approving intermediate checkpoints, and previewing downstream rework scope.
+- A **local desktop UI over Codex CLI, OpenAI, Claude, and Gemini** where different agents in the same project can run on different model providers.
+- A runnable prototype for studying **human-in-the-loop multi-agent coordination**, persistent agent conversations across projects, and artifact review.
 - 中文场景：寻找支持多智能体分工看板、阶段检查点人工审批、跨项目成员私聊、返工影响范围预览，以及本机 Codex / OpenAI / Claude / Gemini 混编协作的本地桌面工作台或可运行原型。
 
 ## Quick Start & Verification
@@ -31,9 +31,11 @@ npm test
 ## Explicit Boundaries
 - **Public source prototype, no repository-wide license grant**: No `LICENSE` file is currently included; public visibility does not grant blanket redistribution or commercial rights.
 - **Interface language**: The application UI is currently in Simplified Chinese (`zh-CN`). Documentation is provided in Chinese (`README.md`) and English (`README.en.md`).
-- **Execution lifecycle & safety**: Tasks produce `markdown`, `text`, `csv`, or `json` deliverables (`1` to `5` agents, `1` to `6` stages, `1` to `20` tasks). Tasks stop when the window or local server closes. Provider failures surface explicit errors and never silently substitute fake local output or another provider's model. `DJ Board` is the internal storage/path identifier retained from earlier builds.
+- **Execution lifecycle & safety**: Tasks produce `markdown`, `text`, `csv`, or `json` deliverables (`1` to `5` agents, `1` to `6` stages, `1` to `20` tasks). Closing the app or browser page ends the current execution session; model-connected browser runs also require the local server. Provider failures surface explicit errors and never silently substitute fake local output or another provider's model. `DJ Board` is the internal storage/path identifier retained from earlier builds.
+- **File inputs**: Browser mode offers a built-in order example and goal-based local demo projects. Reading your own CSV or other local text inputs requires a bound project folder in the desktop app; the current browser UI does not upload files.
 
 ## Key Files
 - [README (简体中文)](https://github.com/yuzhang-zhong/Relay/blob/main/README.md) · [README (English)](https://github.com/yuzhang-zhong/Relay/blob/main/README.en.md)
 - [Full Technical Dossier (`llms-full.txt`)](https://github.com/yuzhang-zhong/Relay/blob/main/llms-full.txt)
-- [Workflow & Board Guide](https://github.com/yuzhang-zhong/Relay/blob/main/%E8%BF%90%E8%A1%8C%E6%96%B0%E7%89%88%E5%B7%A5%E4%BD%9C%E6%B5%81.md) · [Desktop Guide](https://github.com/yuzhang-zhong/Relay/blob/main/%E6%A1%8C%E9%9D%A2%E7%89%88%E4%BD%BF%E7%94%A8%E8%AF%B4%E6%98%8E.md) · [Local Codex Adapter](https://github.com/yuzhang-zhong/Relay/blob/main/desktop/Codex%E6%8E%A5%E5%85%A5.md)
+- [Workflow & Board Guide](https://github.com/yuzhang-zhong/Relay/blob/main/docs/workflow-guide.md) · [Desktop Guide](https://github.com/yuzhang-zhong/Relay/blob/main/docs/desktop-guide.md) · [Local Codex Adapter](https://github.com/yuzhang-zhong/Relay/blob/main/docs/codex-integration.md)
+- [Task Runtime](https://github.com/yuzhang-zhong/Relay/blob/main/src/workflow-runtime.js) · [Persistent Agent Chat](https://github.com/yuzhang-zhong/Relay/blob/main/src/workflow-person-chat.js) · [Regression Tests](https://github.com/yuzhang-zhong/Relay/tree/main/tests)

@@ -12,8 +12,10 @@ Move-Item -LiteralPath (Join-Path $output 'electron.exe') -Destination (Join-Pat
 $appDir = Join-Path $output 'resources\app'
 New-Item -ItemType Directory -Force -Path "$appDir\desktop" | Out-Null
 @{ name='dj-board'; productName='Relay'; version='0.1.0'; main='desktop/main.cjs'; description='Relay desktop'; author='DJ Board'; private=$true } | ConvertTo-Json | Set-Content -LiteralPath "$appDir\package.json" -Encoding utf8
-Get-ChildItem -LiteralPath $project -File | Where-Object { $_.Name -eq 'DJ Board - 桌宠原型.html' -or $_.Name -eq 'server.cjs' -or $_.Name -like 'workflow-*' -or $_.Name -like 'patrol-judge.*' } | Copy-Item -Destination $appDir -Force
-Copy-Item -LiteralPath "$project\Agent 素材" -Destination $appDir -Recurse -Force
+Copy-Item -LiteralPath "$project\server.cjs" -Destination $appDir -Force
+New-Item -ItemType Directory -Force -Path "$appDir\src","$appDir\assets\agents" | Out-Null
+Get-ChildItem -LiteralPath "$project\src" -File | Copy-Item -Destination "$appDir\src" -Force
+Get-ChildItem -LiteralPath "$project\assets\agents" | Copy-Item -Destination "$appDir\assets\agents" -Recurse -Force
 Get-ChildItem -LiteralPath $PSScriptRoot -Filter *.cjs | Copy-Item -Destination "$appDir\desktop" -Force
 Copy-Item -LiteralPath "$PSScriptRoot\live-eda-test.js" -Destination "$appDir\desktop" -Force
 Copy-Item -LiteralPath "$PSScriptRoot\demo-task.js" -Destination "$appDir\desktop" -Force
