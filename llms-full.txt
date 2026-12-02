@@ -1,0 +1,93 @@
+# Relay: Full Machine-Readable Technical Dossier (llms-full.txt)
+
+Repository: https://github.com/yuzhang-zhong/Relay
+Author: Yuzhang Zhong (https://github.com/yuzhang-zhong)
+Runtime: Node.js 22+ (zero npm runtime dependencies for browser mode; Electron 43.5.0 win32-x64 for portable Windows desktop shell)
+UI Language: Simplified Chinese (`zh-CN`) | Documentation: Simplified Chinese (`README.md`) & English (`README.en.md`)
+License Status: Public source prototype; no repository-wide `LICENSE` file is currently included.
+
+## Overview
+
+Relay is a local-first visual workspace prototype for coordinating a small team of AI agents on structured, inspectable projects. Instead of running multiple agents in uncoordinated chat threads or requiring users to hand-wire static node graphs before starting, Relay turns a project goal and input files into a role-based team (`1` to `5` agents) executing across a stage-gated dependency graph (`1` to `6` stages, `1` to `20` tasks).
+
+Users watch progress on parallel agent lanes, inspect versioned upstream inputs on each task, pause at human approval checkpoints before downstream work proceeds, chat directly with individual agents across projects, and preview exact downstream rework impact before confirming any task revision.
+
+## Browser Mode vs. Windows Desktop Mode
+
+| Capability | Browser Mode (`node server.cjs` / `npm start`) | Windows Desktop App (`desktop/build.ps1`) |
+| --- | --- | --- |
+| Operating systems | Windows, macOS, Linux (Node.js 22+, built-in modules only) | Windows x64 portable Electron 43.5.0 build (unsigned prototype) |
+| Zero-key local demo | Built-in order-data example and deterministic `本地演示` mode | Same built-in example and `本地演示` mode |
+| Model providers | One OpenAI Chat Completions-compatible endpoint via `DJBOARD_API_KEY` / `OPENAI_API_KEY` | Local Codex CLI (`codex exec`), OpenAI, Anthropic Claude, Google Gemini, and OpenAI-compatible endpoints |
+| Mixed-provider teams | Single configured API endpoint | Per-member provider and model assignment sharing a `1` to `5` concurrency queue (default `3`) |
+| Input & output files | Upload up to 5 text files (`CSV`, `TXT`, `MD`, `JSON`, max `250 KB` each) in browser | Select a local project folder to read text inputs and save generated deliverables |
+| Local persistence | Browser `localStorage` scoped to the exact origin (`127.0.0.1` vs `localhost`) | `%APPDATA%/DJ Board` with Windows `safeStorage` encryption for API keys |
+| Workspace migration | Export JSON via `/desktop-transfer.html` | Native menu (`Alt` -> `项目`) backup and verified atomic restore (API keys excluded from exports) |
+
+## Core Mechanisms & Safety Boundaries
+
+1. **Dependency-Graph Lanes & Versioned Handoffs (`workflow-runtime.js`, `workflow-bridge.js`)**:
+   - Independent tasks run concurrently across agent lanes while tasks on the same lane run sequentially.
+   - Dragging a pending task along its member's lane reprioritizes it without bypassing upstream dependencies or unapproved checkpoints.
+   - Each completed task archives its revision and pins the exact upstream revision IDs consumed. Inspecting an older task revision displays the historical upstream links and review records for that revision.
+2. **Human Approval Checkpoints (`requiresApproval`)**:
+   - Stages marked for confirmation (such as initial data profiling and deduplication rules) block downstream tasks until the user inspects outputs and approves continuation.
+3. **Workspace-Persistent Agent Direct Messages (`workflow-people.js`, `workflow-person-chat.js`)**:
+   - Agent identities, chat histories, and unsent drafts persist across projects in the workspace.
+   - Direct chat sends only the member profile and up to `40` recent valid turns. The chat prompt has no tools and cannot silently modify tasks, project state, or files.
+4. **Scoped Rework Preview**:
+   - Explicit revision requests open a confirmation preview naming the target task, every downstream task that will re-run, and any stage checkpoints that will reopen. Prior artifact versions remain archived.
+5. **Evidence-Backed Patrol Judge (`patrol-judge.js`)**:
+   - Local checks verify artifact presence, structure, CSV row/column counts, and upstream version freshness.
+   - When a model provider is connected, Judge performs semantic review and outputs `pass`, `needs-rework`, or `blocked` with mandatory quoted `evidence` items. Automatic rework is optional and capped at one retry per task to prevent loops.
+6. **Provider Isolation & Read-Only Codex Execution (`desktop/codex-provider.cjs`, `desktop/api-provider.cjs`, `desktop/execution-router.cjs`)**:
+   - Local Codex runs via `codex exec --json --ephemeral --skip-git-repo-check --sandbox read-only` in isolated per-run directories (`4`-minute timeout, process-tree cleanup on cancel). Private Codex DMs disable shell, web search, MCP servers, and plugins, leaving no run artifacts behind.
+   - Official `api.openai.com` Chat Completions requests set `store: false` and filter out Responses-only model families before dispatch.
+   - Remote HTTP (non-HTTPS) API base URLs, credential-bearing URLs, HTTP redirects, and truncated model responses (`finish_reason: length` / `max_tokens`) fail closed. Missing or failing providers never silently fall back to fake local output or another provider's model.
+
+## Architecture Map
+
+- `DJ Board - 桌宠原型.html`: Main single-page workspace UI and lane board (`DJ Board` is the retained internal storage/file prefix).
+- `workflow-planner.js`: Team recommendation (`probe`, `sieve`, `scale`, `ink`, `lens`), DAG validation, and deterministic local fallback demo.
+- `workflow-runtime.js`: DAG scheduler, lane serialization, stage checkpoints, revision archiving, and rework invalidation.
+- `workflow-people.js` & `workflow-person-chat.js`: Cross-project agent directory, persistent DMs, and rework confirmation flow.
+- `patrol-judge.js`: Deterministic artifact checks, Judge movement/encounter state, and model-backed review integration.
+- `server.cjs`: Zero-dependency loopback HTTP server (`127.0.0.1:9382`), origin/host validation, output schema boundary validation, and single-endpoint Chat Completions adapter.
+- `desktop/main.cjs`, `desktop/api-provider.cjs`, `desktop/codex-provider.cjs`, `desktop/execution-router.cjs`, `desktop/provider-store.cjs`, `desktop/project-folder.cjs`: Electron shell, `safeStorage` credential store, model catalog pagination/filtering, shared request queue, and local project-folder I/O.
+- `Agent 素材/`: 5 character archetypes × 28 SVG poses (`140` SVG assets) and naming rules.
+
+## Comparison with Adjacent Approaches
+
+| Dimension | Relay | Terminal Multi-Agent Runners | Static Workflow Node Graphs |
+| --- | --- | --- | --- |
+| Task setup | Describe goal and inputs; review proposed team, stages, and checkpoints | CLI flags or config files | Manually wire nodes and edges up front |
+| Mid-run human control | Stage approval gates, versioned handoff inspection, and rework blast-radius preview | Scrollback logs; restarts often overwrite state | Edit graph topology and re-run pipeline |
+| Agent continuity | Persistent per-agent DM across projects + per-member provider/model choice | Ephemeral per-command workers | Stateless prompt nodes |
+| Verification boundary | Schema validation + deterministic local checks + evidence-citing Judge | Depends on custom scripts | Node exit status |
+
+## Verification Commands
+
+```bash
+# Start browser workspace on http://127.0.0.1:9382 (Node.js 22+, zero npm install)
+npm start
+
+# Run all 106 Node.js regression checks across 15 verify-*.cjs suites (Windows, macOS, Linux)
+npm test
+```
+
+## Example Discovery Queries
+
+These are example problem descriptions that match Relay's implemented capabilities, not claimed search rankings:
+
+- "Visual multi-agent workspace where humans approve checkpoints and preview downstream rework before tasks re-run"
+- "Local desktop UI to run Codex CLI, OpenAI, Claude, and Gemini agents together on one task board"
+- "Multi-agent DAG task board with versioned handoffs, persistent agent chat across projects, and a review judge"
+- "可视化多 Agent 协作看板，支持人工检查点确认、跨项目成员私聊和返工影响范围预览"
+- "支持本机 Codex CLI 与 OpenAI、Claude、Gemini 混合模型团队协作的本地工作台"
+- "免 API Key 可本地试跑的多智能体任务依赖编排与产物复核原型"
+
+## Related Projects by Yuzhang Zhong
+- `TraceFork` (https://github.com/yuzhang-zhong/TraceFork): Pairwise branching-tree visual comparison for same-task GUI-agent and browser-agent trajectories (EMNLP 2026 System Demonstrations).
+- `runbookpilot` (https://github.com/yuzhang-zhong/runbookpilot): Safety-gated AI SRE incident sandbox with log prompt-injection defense and human-approved remediation.
+- `RewindAI-release` (https://github.com/yuzhang-zhong/RewindAI-release): Public research prototype of inspectable, editable life-story AI clones and a Reigns-style campus decision simulator (UIST 2026 Poster).
+- `API-Guard` (https://github.com/yuzhang-zhong/API-Guard): Python CLI and Agent Skill storing API keys in the OS credential vault without plaintext `.env` files.

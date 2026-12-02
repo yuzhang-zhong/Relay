@@ -1,102 +1,151 @@
 # Relay · 多 Agent 协作工作台
 
-[English](README.en.md)
+**简体中文** · [English](README.en.md)
 
-Relay 是一个可视化 AI Agent 协作桌面原型。把目标交给一组成员，在看板上查看任务依赖、交接产物和复核结果，在检查点确认规则，并通过成员私聊发起有明确影响范围的修改。
+**[30 秒浏览器试跑](#30-秒在浏览器里试跑)** · [浏览器版与桌面版](#浏览器版与桌面版对比) · [核心机制](#核心协作机制) · [Windows 桌面版构建](#构建-windows-桌面版) · [架构与验证](#架构与回归验证)
 
-A visual multi-agent workspace with persistent agent chats, versioned handoffs, human approval checkpoints, and support for Codex, OpenAI, Claude, and Gemini.
+Relay 是一个本地优先的可视化多 Agent 协作工作台原型。把目标和输入材料交给一组有明确职责的成员，在任务依赖看板（DAG 轨道）上查看并行进度与带版本号的上游交接产物，在阶段检查点核对规则后再放行后续步骤，并可与每位成员保持跨项目私聊、先预览影响范围再发起返工。
+
+Local-first visual multi-agent workspace with DAG task lanes, versioned handoffs, human-in-the-loop approval checkpoints, persistent agent chats, scoped rework previews, and mixed-model teams (Codex CLI, OpenAI, Anthropic Claude, and Google Gemini).
 
 ![Relay 多 Agent 看板与跨项目成员私聊](docs/images/relay-workspace.png)
 
-示例项目界面，使用测试数据与模拟模型回复。
+示例项目界面，使用测试数据与模拟模型回复（当前应用界面为简体中文）。
 
-## 可以做什么
+## 30 秒在浏览器里试跑
 
-- **看见协作过程**。成员沿各自轨道执行任务，独立任务可并行，交接记录标明使用的上游产物版本。
-- **在检查点确认**。查看待确认规则和已有产物，确认后继续后续步骤。
-- **和同一位成员接着聊**。私聊记录与草稿保存在工作区，新项目可以选择已有成员，继续原来的对话。
-- **确认影响后返工**。明确要求修改任务时，先显示会重跑的任务和需重新确认的检查点，再提交修改。
-- **查看复核依据**。Judge 检查已提交产物，记录结论、证据和修改要求。
-- **按成员选择模型**。Windows 桌面版支持同一团队使用不同模型服务，并共享可调整的并发队列。
+准备 Node.js 22 或更新版本。服务仅使用 Node.js 内置模块，无需 `npm install`，也不需要先配置模型 API Key：
 
-![Relay 私聊中的任务返工预览与确认](docs/images/relay-rework.png)
-
-示例项目界面，展示确认前的返工范围。
-
-## 先在浏览器里体验
-
-准备 Node.js 22 或更新版本，在终端执行以下命令。
-
-```powershell
+```bash
 git clone https://github.com/yuzhang-zhong/Relay.git
 cd Relay
 node server.cjs
 ```
 
-打开 [http://127.0.0.1:9382](http://127.0.0.1:9382)。服务使用 Node.js 内置模块，直接启动即可。
+浏览器打开 **<http://127.0.0.1:9382>**（也可运行 `npm start`）。
 
-可以从内置的订单数据示例开始，或在新建项目时选择「本地演示」。本地演示使用固定编排规则和本地数据处理，产物会标明来源。真实模型对话需要配置模型连接。
+- **免密钥直接体验**：打开内置的订单数据项目，或点左侧「＋」新建项目并选择 **本地演示**。本地演示使用确定性编排规则与本地数据处理，界面会标明产物来源，不会伪装成大模型输出。
+- **体验完整闭环**：启动执行后，工作流会在「认识数据」检查点暂停；确认规则后继续跑完后续节点，点任意节点可查看上游交接版本，点右侧成员可体验修改任务的返工范围预览。
 
-浏览器版支持一个兼容 OpenAI Chat Completions 的 API 连接。在启动服务的终端中设置环境变量，然后运行服务。
+<details>
+<summary>可选：在浏览器版接入兼容 OpenAI Chat Completions 的模型服务</summary>
+
+浏览器版支持配置一个兼容 OpenAI Chat Completions 的文本模型接口（需支持 JSON 对象输出，用于团队推荐、步骤编排、任务执行与复核）。服务默认仅监听本机 `127.0.0.1:9382`，可通过 `DJBOARD_PORT` 改用其他端口。
+
+macOS / Linux（`bash` / `zsh`）：
+
+```bash
+export DJBOARD_API_KEY="your-api-key"
+export DJBOARD_API_BASE_URL="https://api.openai.com/v1"
+export DJBOARD_MODEL="gpt-4.1-mini"
+node server.cjs
+```
+
+Windows（`PowerShell`）：
 
 ```powershell
 $env:DJBOARD_API_KEY = 'your-api-key'
 $env:DJBOARD_API_BASE_URL = 'https://api.openai.com/v1'
-$env:DJBOARD_MODEL = 'your-model-id'
+$env:DJBOARD_MODEL = 'gpt-4.1-mini'
 node server.cjs
 ```
 
-选择支持 JSON 对象输出的文本模型，用于团队推荐、计划和任务执行。服务仅监听本机，默认端口为 `9382`，可通过 `DJBOARD_PORT` 修改。
+未设置 `DJBOARD_` 变量时，也会读取同终端已有的 `OPENAI_API_KEY`、`OPENAI_BASE_URL` 与 `OPENAI_MODEL`。远端接口须使用 HTTPS；请求失败会明确报错，不会静默退回本地演示结果。
+
+</details>
+
+## 浏览器版与桌面版对比
+
+两套入口共用同一份看板与工作流前端源码，按运行环境开放不同能力：
+
+| 维度 | 浏览器版（`node server.cjs`） | Windows 桌面版（Electron 便携包） |
+| --- | --- | --- |
+| 运行平台 | Windows、macOS、Linux（Node.js 22+ 零外部依赖） | Windows x64（基于官方 Electron `43.5.0` 打包） |
+| 免密钥演示 | 内置订单复盘示例与确定性「本地演示」 | 同样内置 |
+| 模型接入 | 单个 OpenAI Chat Completions 兼容接口 | 本机 Codex CLI（只读沙盒）、OpenAI、Claude、Gemini 与兼容接口 |
+| 混合模型团队 | 全项目共用当前服务端模型 | 每位成员可独立指定服务商与型号，共享 `1` 至 `5` 并发队列 |
+| 输入与落盘 | 网页上传最多 5 个文本文件（`CSV`/`TXT`/`MD`/`JSON`，单文件 ≤250 KB） | 可绑定本机项目文件夹，直接读取输入并将产物写回磁盘 |
+| 本地存储与迁移 | 按访问地址保存在浏览器 `localStorage`（支持导出备份） | 保存在 `%APPDATA%/DJ Board`，API Key 经系统加密存储 |
+
+## 核心协作机制
+
+- **按轨道看清依赖与交接版本**：最多 5 名成员沿各自轨道推进（最多 6 个阶段、20 项任务），无依赖任务并行执行，交接记录精确绑定上游产物的版本号。切换查看历史版本时，输入链接和复核记录同步对应当时的快照。
+- **阶段检查点人工把关**：在关键阶段（如认识数据、确认去重规则）自动拦住下游任务，由人核对中间产物与口径后再继续。
+- **跨项目延续的成员私聊**：私聊记录与未发送草稿保存在工作区，新项目复用已有成员即可接着原来的上下文交流。单次私聊无工具执行权限，避免闲聊误改任务。
+- **先看影响范围再确认返工**：提出明确修改要求时，界面先列出将重跑的下游任务和需要重新确认的检查点，确认后才执行，旧版本完整保留。
+- **有证据支撑的哨兵复核（Judge）**：独立复核角色对照输入、上游依赖和本地检查项审阅已提交产物，记录 `pass`、`needs-rework` 或 `blocked` 结论、具体证据与修改要求，不凭角色动画判通过。
+
+![Relay 私聊中的任务返工预览与确认](docs/images/relay-rework.png)
+
+示例项目界面，展示确认修改前自动计算出的重跑任务与需重审检查点。
+
+## 跑通一次订单复盘
+
+1. 新建项目，填写订单复盘目标；浏览器版可上传 CSV，桌面版可直接选择包含 CSV 的项目文件夹。
+2. 查看推荐成员分工、依赖步骤与检查点设置，确认后开始执行。
+3. 在阶段检查点核对重复订单处理口径，确认后放行后续清洗与统计步骤。
+4. 点击任务节点查看产物正文、版本号及上游交接来源；点击成员头像打开私聊。
+5. 在私聊发送「请把订单简报缩短到一页」或点「修改任务」，核对受影响的任务范围后确认重跑。
 
 ## 构建 Windows 桌面版
 
-桌面版支持本机 Codex、独立的多服务模型配置和项目文件夹。准备 PowerShell 及 Electron `43.5.0` 的 Windows x64 发行 ZIP，在仓库根目录执行以下命令，并替换 ZIP 的实际路径。[下载官方 Electron ZIP](https://github.com/electron/electron/releases/download/v43.5.0/electron-v43.5.0-win32-x64.zip)
+桌面版增加本机 Codex CLI 自动复用、多服务独立加密配置和本机项目文件夹读写。准备 PowerShell 与 [Electron `43.5.0` Windows x64 官方发行 ZIP](https://github.com/electron/electron/releases/download/v43.5.0/electron-v43.5.0-win32-x64.zip)，在仓库根目录执行（替换为 ZIP 实际路径）：
 
 ```powershell
 .\desktop\build.ps1 -ElectronZip 'C:\Downloads\electron-v43.5.0-win32-x64.zip'
 ```
 
-构建后打开 `桌面版/DJ Board/DJ Board.exe`。移动到其他电脑时，复制完整的 `桌面版/DJ Board` 文件夹。
+构建完成后运行 `桌面版/DJ Board/DJ Board.exe`。复制到其他电脑时，请复制整个 `桌面版/DJ Board` 文件夹。
 
-在「设置 → 连接方式」选择服务，保存密钥与默认模型，再检查连接。本机 Codex 会使用已有 CLI 登录状态。创建团队时可为每位成员选择服务和型号，之后也可从私聊顶部进入成员资料修改。
+在「设置 → 连接方式」（快捷键 `Ctrl+,`）中选择服务商、保存密钥与默认模型，再点「检查连接」。本机已登录 Codex CLI 时可直接复用登录态，无需复制密钥。创建团队时可为每位成员分配不同服务商和型号，运行后也能从成员私聊顶部的资料页调整后续执行所用的模型。
 
-这是 Windows x64 便携原型，当前构建尚未签名。`DJ Board` 是源码与存储目录沿用的早期名称。详细操作见[桌面版使用说明](桌面版使用说明.md)。
+当前桌面包为未签名的 Windows x64 便携原型。`DJ Board` 是源码文件、备份格式与本地存储目录沿用的早期内部名称。迁移备份、环境变量与并发上限说明见[桌面版使用说明](桌面版使用说明.md)。
 
-## 一个订单复盘流程
+## 数据、隐私与当前边界
 
-1. 新建项目，写明订单复盘目标，在桌面版选择包含 CSV 的项目文件夹。
-2. 确认成员分工、执行步骤与检查点，开始分析。
-3. 在检查点核对订单口径，确认后继续。
-4. 点任务查看产物、版本及上游交接记录，点成员打开私聊。
-5. 发送「请把订单简报缩短到一页」，选择目标任务，核对重跑范围后确认。
+- **本地存储**：桌面版数据位于 `%APPDATA%/DJ Board`，浏览器版按精确访问地址保存在 `localStorage`（`127.0.0.1` 与 `localhost` 互不共用）。两端可通过备份 JSON 互迁；桌面版的服务密钥经系统级加密单独保存，不会写入导出的项目备份。
+- **模型上下文与外发范围**：成员私聊每次最多携带该成员最近 40 条有效消息。任务执行会将项目目标、相关输入文本和上游依赖产物发送给所选模型服务；连接官方 `api.openai.com` 时请求默认设置 `store: false`。本机 Codex 任务通过 `codex exec --json --ephemeral --sandbox read-only` 在独立临时目录运行，默认只读，不直接改写外部代码仓库。
+- **运行与故障边界**：当前交付物格式为文本、Markdown、CSV 和 JSON；关闭窗口或停止本地服务后，正在执行的任务随之停止。服务未配置、鉴权失败或输出截断时会明确报错，不会静默换成另一家模型或伪造本地完成结果。真实本机 Codex 已完成订单任务与跨项目续聊验证，其余服务商协议、目录过滤与混编路由由隔离测试覆盖。
+- **源码与许可说明**：本仓库公开原型源码供审阅与本地试跑，当前未附带仓库级开源许可证文件（`LICENSE`），暂不默认授予代码再分发或商业使用许可。
 
-## 数据与当前范围
+## 架构与回归验证
 
-工作区、成员聊天和草稿保存在本机。桌面数据目录为 `%APPDATA%/DJ Board`，浏览器数据按访问地址保存在 `localStorage`。两种环境可通过备份与恢复迁移数据。
+前端采用无构建步骤的原生 JavaScript、HTML 与 CSS，桌面端采用 Electron，调度层由本地有向无环图（DAG）驱动：
 
-模型每次读取该成员最近最多 40 条有效会话消息。执行任务时，相关目标、输入文件和上游产物会发送到配置的模型服务。桌面版的服务密钥使用系统加密保存。
-
-当前交付物包括文本、Markdown、CSV 和 JSON。应用关闭后任务停止。真实 Codex 已验证订单任务与跨项目续聊，其他服务的协议、路由及混合团队流程有隔离测试覆盖，实际效果取决于所选模型与输入。
-
-## 开发与验证
-
-前端使用原生 JavaScript、HTML 和 CSS，桌面壳使用 Electron，任务调度由本地依赖图驱动。主要模块位于以下文件。
-
-| 文件 | 用途 |
+| 文件或目录 | 职责 |
 | --- | --- |
-| `DJ Board - 桌宠原型.html` | 应用入口与看板 |
-| `workflow-runtime.js` | 依赖、检查点、并发与版本 |
-| `workflow-people.js` / `workflow-person-chat.js` | 成员身份、长期私聊与返工确认 |
-| `patrol-judge.js` | 产物复核 |
-| `server.cjs` | 浏览器本地服务与兼容 API 接入 |
-| `desktop/` | 桌面应用、模型连接与构建 |
-| `Agent 素材/` | 成员外观与动画 |
+| `DJ Board - 桌宠原型.html` | 工作台主界面与多轨道看板入口 |
+| `workflow-planner.js` | 团队角色推荐、DAG 合法性校验与本地确定性演示编排 |
+| `workflow-runtime.js` | 任务依赖调度、阶段检查点拦截、并发控制与产物版本归档 |
+| `workflow-people.js` / `workflow-person-chat.js` | 跨项目成员目录、持久化私聊与返工影响范围计算 |
+| `patrol-judge.js` | 产物本地规则检查与 Judge 巡场复核 |
+| `server.cjs` | 零依赖本机 HTTP 服务、输出结构校验与兼容 API 接入 |
+| `desktop/` | Electron 主进程、系统加密密钥库、多服务路由、本机 Codex 适配与打包脚本 |
+| `Agent 素材/` | 5 套角色原型 × 28 种姿态（共 140 张 SVG）与命名规则 |
 
-在 PowerShell 中运行回归测试。本次发布已在 Node.js 22.23.5 和 26.13.1 上通过全部 106 项检查。
+仓库包含 15 个 `verify-*.cjs` 回归测试文件（共 106 项检查，覆盖多服务协议、模型目录分页过滤、混编队列取消、检查点版本锁、私聊隔离与加密存储），在 Node.js 22+ 下可直接运行：
 
-```powershell
-$tests = Get-ChildItem -File -Filter 'verify-*.cjs' | Select-Object -ExpandProperty FullName
-node --test $tests
+```bash
+npm test
 ```
 
-进一步阅读[工作流说明](运行新版工作流.md)和[本机 Codex 接入说明](desktop/Codex接入.md)。
+也可以直接调用 Node 内置测试运行器（macOS / Linux 用 `node --test verify-*.cjs`；PowerShell 用 `$t = Get-ChildItem -File -Filter 'verify-*.cjs' | ForEach-Object FullName; node --test $t`）。Windows 环境另有无头 Edge 交互验收脚本 `验收/本轮交互验证/verify.cjs`。
+
+更多细节见[工作流与看板说明](运行新版工作流.md)和[本机 Codex 接入说明](desktop/Codex接入.md)。
+
+## 常见问题
+
+- **Relay 和普通多窗口聊天或提前连线的节点工作流有什么区别？** 普通聊天窗口难以追踪下游任务到底用了哪一版上游产物，中途改需求容易覆盖之前的结果；静态流程图工具则需要先手动连线建图。Relay 根据目标生成带阶段检查点的角色轨道，所有交接固定上游版本号，任何返工先展示影响范围再重跑。
+- **不配置 API Key、也不用 Windows 电脑，能体验吗？** 可以。在任意安装了 Node.js 22+ 的 macOS、Linux 或 Windows 上运行 `node server.cjs`，用内置订单示例或「本地演示」即可完整体验看板依赖、检查点放行、哨兵复核与返工预览。
+- **本机 Codex 模式会直接改动我的项目代码吗？** 不会。桌面版调用 Codex 时固定开启 `--sandbox read-only` 与独立临时运行目录，产出看板内的文本、Markdown、CSV 或 JSON 交付物；若在桌面版绑定了项目文件夹，保存产物由应用显式写出且不会覆盖同名文件。
+
+## 相关项目
+
+[Yuzhang Zhong](https://github.com/yuzhang-zhong) 的相关人机协作与智能体工程项目：
+
+- [TraceFork](https://github.com/yuzhang-zhong/TraceFork)：对齐同一任务的两条 GUI / 浏览器智能体执行轨迹，用带截图的分叉树定位行为分歧（EMNLP 2026 System Demonstrations）。
+- [RunbookPilot](https://github.com/yuzhang-zhong/runbookpilot)：带日志提示词注入防御与人工审批门禁的 AI SRE 故障诊断沙盒。
+- [RewindAI](https://github.com/yuzhang-zhong/RewindAI-release)：通过人生访谈生成可检查、可编辑的个人传记与关系图谱，并在校园卡牌模拟中复盘决策的研究原型（UIST 2026 Poster）。
+- [API-Guard](https://github.com/yuzhang-zhong/API-Guard)：把 API 密钥存入系统原生钥匙串、按子进程注入环境变量的零依赖 CLI 与 Agent Skill。
+
+供检索与大模型工具读取的结构化摘要见 [`llms.txt`](llms.txt)、[`llms-full.txt`](llms-full.txt) 与 [`CITATION.cff`](CITATION.cff)。

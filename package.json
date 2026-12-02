@@ -1,0 +1,33 @@
+{
+  "name": "relay-workspace",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Local-first visual multi-agent workspace prototype with DAG task lanes, versioned handoffs, human approval checkpoints, persistent agent chats, scoped rework previews, and mixed-model teams (Codex, OpenAI, Claude, and Gemini).",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yuzhang-zhong/Relay.git"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "start": "node server.cjs",
+    "test": "node -e \"const fs=require('node:fs'),cp=require('node:child_process');process.exit(cp.spawnSync(process.execPath,['--test',...fs.readdirSync('.').filter(f=>/^verify-.*\\.cjs$/.test(f)).sort()],{stdio:'inherit'}).status??1)\""
+  },
+  "keywords": [
+    "multi-agent",
+    "agent-workspace",
+    "agent-collaboration",
+    "agent-orchestration",
+    "human-in-the-loop",
+    "approval-checkpoints",
+    "dag-workflow",
+    "versioned-handoffs",
+    "codex",
+    "openai",
+    "claude",
+    "gemini",
+    "electron",
+    "local-first"
+  ]
+}
