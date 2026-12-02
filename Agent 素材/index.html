@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DJ Board · Agent 动作库</title>
+  <link rel="stylesheet" href="dot-agents.css">
+  <link rel="stylesheet" href="dot-cooperation.css">
+  <link rel="stylesheet" href="gallery.css">
+  <link rel="stylesheet" href="dot-props.css">
+  <link rel="stylesheet" href="dot-customizer.css">
+</head>
+<body data-finish="volume">
+  <main>
+    <header>
+      <h1>Agent 动作库</h1>
+      <a href="../DJ%20Board%20-%20桌宠原型.html">返回看板</a>
+    </header>
+    <section class="playground" aria-label="动态预览">
+      <div class="toolbar">
+        <label>质感<select id="finish"><option value="volume">轻立体</option><option value="flat">纯色</option></select></label>
+        <label>情境<select id="scene"><option value="idle">待命</option><option value="working">工作</option><option value="review">等你确认</option><option value="paused">已暂停</option><option value="error">出错</option><option value="done">完成</option><option value="dragging">被抓起</option></select></label>
+        <button id="shuffle" type="button">随机小动作</button>
+        <button id="toggle" type="button" aria-pressed="false">暂停动作</button>
+        <span id="motion-status" role="status"></span>
+      </div>
+      <div class="cast" id="cast"></div>
+      <div class="cooperation-toolbar" aria-label="协作预览"><button id="demo-handoff" type="button">电话交接</button><button id="demo-wait" type="button">等待队友</button><button id="demo-finish" type="button">共同完成</button></div>
+    </section>
+    <section class="library" aria-labelledby="library-title">
+      <div class="library-heading"><h2 id="library-title">表情与姿态</h2><a href="expression-sheet.svg" download>下载总览 SVG</a></div>
+      <p class="hint">表情自动循环，点击可放大查看。箭头下载默认造型的纯色 SVG。</p>
+      <div id="pose-library" class="pose-library"></div>
+    </section>
+    <p class="sr-only" id="announcement" aria-live="polite"></p>
+  </main>
+  <script src="agent-identity.js"></script>
+  <script src="dot-agents.js"></script>
+  <script src="dot-cooperation.js"></script>
+  <script src="dot-pose-catalog.js"></script>
+  <script src="dot-customizer.js"></script>
+  <script src="gallery.js"></script>
+</body>
+</html>

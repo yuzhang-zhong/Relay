@@ -1,0 +1,23 @@
+.dot-editor {width:min(390px,calc(100vw - 32px));padding:20px;border:1px solid #dedede;border-radius:6px;color:#303238;background:#fff;font:13px/1.5 system-ui,sans-serif;box-sizing:border-box;max-height:90vh;overflow:auto}
+.dot-editor::backdrop{background:#0003}
+.dot-editor header,.dot-editor footer{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.dot-editor h2{font-size:15px;font-weight:600;margin:0}
+.dot-editor button,.dot-editor select,.dot-editor input{font:inherit;box-sizing:border-box}
+.dot-editor button{border:1px solid #ddd;border-radius:3px;padding:5px 10px;background:#fff;color:inherit;cursor:pointer}
+.dot-editor label{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0}
+.dot-editor select{width:180px;padding:5px;border:1px solid #ddd;border-radius:3px;background:white}
+.dot-editor input[type=range]{width:180px;accent-color:#656c7a}
+.dot-editor-preview{display:flex;justify-content:center;padding:12px;background:#fafafa;margin:16px 0}
+#dot-editor-avatar{display:block;width:104px;height:104px}
+.dot-editor-colors{display:grid;grid-template-columns:repeat(8,1fr);gap:8px;margin:16px 0}
+.dot-editor .dot-editor-swatch{width:28px;height:28px;padding:0;border:1px solid #0001;border-radius:50%;justify-self:center}
+.dot-editor-swatch[aria-pressed=true]{outline:2px solid #363c49;outline-offset:2px}
+.dot-editor-color-inputs{display:flex;gap:18px}.dot-editor-color-inputs label{margin:0}
+.dot-editor input[type=color]{width:36px;height:28px;padding:0;border:0;background:none}
+#dot-editor-hex{width:90px;border:1px solid #ddd;border-radius:3px;padding:4px}
+.dot-editor-note{font-size:11px;color:#777;margin:16px 0}
+.dot-editor footer{justify-content:flex-end;margin-top:16px}#dot-editor-reset{margin-right:auto}#dot-editor-save{background:#343940;color:#fff;border-color:#343940}
+#dot-editor-error{color:#a33}
+.dot-editor :focus-visible{outline:2px solid #617bba;outline-offset:3px}
+button.eda-setup-avatar{border:0;padding:0;background:none;cursor:pointer}
+.character-customize{font-size:11px;padding:2px 7px;border:0;color:#666;background:none;text-decoration:underline;text-underline-offset:3px}

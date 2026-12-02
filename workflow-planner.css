@@ -1,0 +1,28 @@
+.workflow-planner{width:min(650px,calc(100vw - 32px));max-height:90vh;padding:22px;border:1px solid #ddd;border-radius:4px;color:#292d32;background:#fff;font:13px/1.5 var(--font,system-ui,sans-serif)}
+.workflow-planner::backdrop{background:#0004}
+.workflow-planner header,.workflow-planner footer{display:flex;align-items:center;gap:12px;justify-content:space-between}
+.workflow-planner h2{font-size:16px;font-weight:600;margin:0}.workflow-planner h3{font-size:13px;font-weight:600;margin:0 0 8px}
+.workflow-planner button,.workflow-planner input,.workflow-planner textarea,.workflow-planner select{font:inherit;color:inherit}
+.workflow-planner button{background:#fff;border:1px solid #d6d8dc;border-radius:3px;padding:5px 11px;cursor:pointer}.workflow-planner .wp-close{border:0;font-size:20px;padding:0 5px}
+.workflow-planner .wp-next{background:#343940;color:white;border-color:#343940}.workflow-planner button:disabled{opacity:.5;cursor:default}
+.workflow-planner nav{display:flex;gap:20px;border-bottom:1px solid #e7e7e7;margin:18px 0;color:#8a8e95;font-size:12px}
+.workflow-planner nav span{padding-bottom:10px}.workflow-planner nav .current{color:#343940;box-shadow:0 1px #343940}
+.wp-body{min-height:250px}.wp-field{display:grid;gap:6px;margin:13px 0}.wp-field>span{font-size:12px;color:#626974}
+.wp-field input:not([type=color]),.wp-field textarea,.wp-field select{width:100%;padding:7px 8px;border:1px solid #d8dadd;border-radius:3px;background:white;box-sizing:border-box}.wp-field textarea{resize:vertical}
+.wp-note,.wp-source{color:#787d85;font-size:11px}.wp-source{margin-left:auto}.wp-error{color:#a1453b;background:#fff8f6;padding:8px 10px;font-size:12px}
+.workflow-planner footer{margin-top:22px;border-top:1px solid #e7e7e7;padding-top:15px}.wp-file{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #eee;padding:5px 0}.wp-file button{border:0;color:#777;font-size:11px}
+.wp-agent{display:grid;grid-template-columns:18px 52px minmax(100px,1fr) 80px;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid #e7e7e7}
+.wp-agent>input{accent-color:#434b58}.wp-portrait{width:52px;height:52px}.wp-identity{min-width:0;display:grid;gap:4px}.wp-identity input{border:0;border-bottom:1px solid #ddd;padding:4px 0;width:100%;background:transparent;box-sizing:border-box}
+.wp-agent>select{padding:4px;border:1px solid #ddd;background:#fff;border-radius:3px}.wp-appearance{grid-column:3 / -1}.wp-appearance summary{font-size:11px;color:#717781;cursor:pointer}
+.wp-appearance .wp-field{display:grid;grid-template-columns:45px 1fr;align-items:center;margin:9px 0}.wp-appearance input[type=color]{width:42px;height:27px;border:0;padding:0;background:none}.wp-appearance input[type=range]{accent-color:#697a9b;padding:0;border:0}
+.wp-stage{padding:10px 0;border-bottom:1px solid #e7e7e7}.wp-stage ol{margin:0;padding-left:18px}.wp-stage li{padding:5px 0}.wp-stage li .wp-note{margin-left:14px}
+.wp-checkpoint{margin-left:9px;color:#8b7250;font-size:11px;font-weight:400}
+.workflow-planner :focus-visible{outline:2px solid #6477a0;outline-offset:2px}
+@media(max-width:480px){.workflow-planner{padding:16px}.workflow-planner nav{gap:15px}.wp-agent{grid-template-columns:18px 42px minmax(80px,1fr) 65px;gap:7px}.wp-portrait{width:42px;height:42px}}
+.wp-model-row{display:flex;gap:6px;min-width:0;margin-top:4px}
+.wp-model-row select{height:28px;border:1px solid #dededb;border-radius:3px;background:#fff;font-size:11px;padding:3px 5px;min-width:0}
+.wp-model-row .wp-agent-provider{flex:0 1 94px;max-width:110px}
+.wp-model-row .wp-agent-model{flex:1;width:0}
+.wp-model-status{color:#8c795d;font-size:10px;line-height:1.4}
+.wp-model-status[hidden]{display:none}
+@media(max-width:480px){.wp-model-row{flex-wrap:wrap}.wp-model-row .wp-agent-provider,.wp-model-row .wp-agent-model{flex:1 1 100%;width:100%;max-width:none}}

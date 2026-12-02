@@ -1,0 +1,63 @@
+.project-heading .workflow-attention {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  min-width: 0;
+  color: var(--muted);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.workflow-attention #attention-message {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+#attention-symbol, #attention-symbol .project-icon { display: inline-flex; }
+#attention-symbol .icon { width: 15px; height: 15px; }
+#attention-progress {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: #606060;
+}
+.workflow-attention:not(.needs-attention) #attention-caption {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.workflow-attention.needs-attention #attention-caption { margin-inline-start: 3px; }
+.workflow-attention.needs-attention { color: var(--ink); }
+.workflow-attention button {
+  border: 0;
+  padding: 2px 1px;
+  background: transparent;
+  color: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.attention-review { width: min(500px, calc(100vw - 28px)); }
+.attention-review details { padding: 12px 0; border-bottom: 1px solid var(--line); }
+.attention-review summary { cursor: pointer; }
+.attention-review summary small { margin-left: .6em; color: var(--muted); }
+.attention-review summary span { display: block; margin: 4px 0 0 16px; }
+.attention-review pre {
+  margin: 12px 0 0;
+  padding: 12px;
+  background: var(--sidebar);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 32vh;
+  overflow-y: auto;
+  font: inherit;
+}
+.attention-review .dialog-actions { margin-top: 18px; }
+.attention-review .attention-rule-effect {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+}

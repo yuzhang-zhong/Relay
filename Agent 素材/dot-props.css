@@ -1,0 +1,78 @@
+/* Props use their own layer: they never change the rail anchor or face. */
+.dot-prop { display:none; pointer-events:none; }
+[data-finish="volume"] .pet-art,.pet-art.pet-material-volume {
+  --prop-cream:var(--material-cream);
+  --prop-glass:var(--material-glass);
+  --prop-gold:var(--material-gold);
+  --prop-metal:var(--material-metal);
+  --prop-hand:var(--material-hand);
+}
+[data-finish="volume"] .dot-prop,.pet-material-volume .dot-prop { stroke:#65717c; stroke-width:1.1; }
+[data-finish="volume"] .prop-hand,.pet-material-volume .prop-hand { stroke:rgba(62,74,89,.25); stroke-width:.8; }
+[data-finish="flat"] .pet-art,.pet-art[data-finish="flat"] {--prop-cream:initial;--prop-glass:initial;--prop-gold:initial;--prop-metal:initial;--prop-hand:initial}
+[data-finish="flat"] .pet-art .dot-prop,.pet-art[data-finish="flat"] .dot-prop {stroke:#343d48;stroke-width:1.5}
+[data-finish="flat"] .pet-art .prop-hand,.pet-art[data-finish="flat"] .prop-hand {stroke:none}
+.dot-prop g, .prop-hand { transform-box:view-box; transform-origin:32px 48px; }
+[data-pet] { --tap-speed:.58s; --tap-delay:-.29s; --scan-speed:1.9s; --prop-angle:-6deg; }
+[data-pet="probe"] { --tap-speed:.34s; --tap-delay:-.17s; --scan-speed:1.25s; --prop-angle:-10deg; }
+[data-pet="sieve"] { --tap-speed:.72s; --tap-delay:-.36s; --scan-speed:2.4s; --prop-angle:4deg; }
+[data-pet="scale"] { --tap-speed:1.6s; --tap-delay:-.25s; --scan-speed:3.2s; --prop-angle:-3deg; }
+[data-pet="ink"] { --tap-speed:.9s; --tap-delay:-.12s; --scan-speed:2.1s; --prop-angle:8deg; }
+[data-pet="lens"] { --tap-speed:.48s; --tap-delay:-.24s; --scan-speed:1.7s; --prop-angle:-7deg; }
+[data-mood="working"] .prop-keyboard,
+[data-mood="review"] .prop-note,
+[data-mood="paused"] .prop-cup,
+[data-mood="error"] .prop-repair,
+[data-mood="done"] .prop-flag { display:block; }
+[data-gesture]:is([data-gesture="puzzled"],[data-gesture="tilt"],[data-gesture="inspect"],[data-gesture="peek"],[data-gesture="handoff"],[data-gesture="redo"],[data-gesture="pop"],[data-gesture="surprise"],[data-gesture="sleepy"],[data-gesture="doze"],[data-gesture="celebrate"],[data-gesture="proud"],[data-gesture="retry"],[data-gesture="oops"]) .dot-prop { display:none; }
+[data-gesture]:is([data-gesture="puzzled"],[data-gesture="tilt"]) .prop-question,
+[data-gesture]:is([data-gesture="inspect"],[data-gesture="peek"]) .prop-lens,
+[data-gesture][data-gesture="redo"] .prop-note,
+[data-gesture][data-gesture="handoff"] .prop-phone,
+[data-gesture]:is([data-gesture="pop"],[data-gesture="surprise"]) .prop-bulb,
+[data-gesture]:is([data-gesture="sleepy"],[data-gesture="doze"]) .prop-cup,
+[data-gesture]:is([data-gesture="celebrate"],[data-gesture="proud"]) .prop-flag,
+[data-gesture]:is([data-gesture="retry"],[data-gesture="oops"]) .prop-repair { display:block; }
+[data-cooperation="waiting"][data-pet] .dot-prop { display:none; }
+[data-cooperation="waiting"][data-pet] .prop-clock { display:block; }
+[data-cooperation-event="handoff"][data-pet] .dot-prop { display:none; }
+[data-cooperation-event="handoff"][data-pet] .prop-phone { display:block; }
+[data-mood="dragging"][data-pet] .dot-prop { display:none; }
+.prop-keyboard .prop-hand { animation:prop-tap var(--tap-speed) ease-in-out infinite; }
+.prop-keyboard .prop-hand-right { animation-delay:var(--tap-delay); }
+[data-pet="scale"] .prop-keyboard .prop-hand { animation-name:prop-tap-pause; }
+[data-pet="ink"] .prop-keyboard .prop-hand { animation-name:prop-tap-double; }
+.prop-scan { animation:prop-scan var(--scan-speed) ease-in-out infinite; }
+.prop-question,.prop-idea { transform-box:view-box; transform-origin:52px 18px; animation:prop-ponder 3.6s ease-in-out infinite; }
+.prop-flag,.prop-paper,.prop-tool { animation:none; }
+.prop-steam { animation:prop-steam 2.4s ease-out infinite; }
+.prop-clock { animation:prop-clock 7.5s ease-in-out infinite; }
+.prop-phone { transform-origin:50px 39px !important; animation:none; }
+[data-gesture="handoff"]:not([data-cooperation-event]) .prop-phone { animation:prop-phone-solo 2400ms ease both; }
+[data-cooperation-role="sender"] .prop-phone { animation:prop-phone-pickup 350ms cubic-bezier(.2,.7,.3,1) both; }
+[data-cooperation-role="receiver"]:not([data-cooperation-step]) .prop-phone { transform:translate(3px,10px) rotate(18deg); }
+[data-cooperation-step="listen"] .prop-phone { animation:prop-phone-pickup 350ms cubic-bezier(.2,.7,.3,1) both; }
+[data-cooperation-step="lower"] .prop-phone { animation:prop-phone-lower 250ms ease both; }
+.prop-ring { display:none; }
+.prop-call-thought { display:none; }
+[data-cooperation-role="receiver"]:not([data-cooperation-step]) .prop-ring { display:block; animation:prop-ring .3s ease-in-out infinite; }
+[data-cooperation-step="think"] .prop-call-thought { display:block; }
+[data-cooperation-step="think"] .pet-body { animation:prop-listener-think .65s ease both !important; }
+[data-cooperation-step="think"] .pet-gaze { animation:none !important; transform:translate(-1px,-2px); }
+[data-cooperation-step="receive"] .prop-call-thought { display:none; }
+@keyframes prop-phone-pickup {from{transform:translate(3px,10px) rotate(18deg)}to{transform:none}}
+@keyframes prop-phone-lower {from{transform:none;opacity:1}to{transform:translate(3px,10px) rotate(18deg);opacity:0}}
+@keyframes prop-phone-solo {0%{transform:translate(3px,10px) rotate(18deg);opacity:0}15%,85%{transform:none;opacity:1}100%{transform:translate(3px,10px) rotate(18deg);opacity:0}}
+@keyframes prop-listener-think {0%,100%{transform:none}35%,65%{transform:rotate(-3deg)}}
+@keyframes prop-ring {0%,100%{opacity:.3}50%{opacity:1}}
+@keyframes prop-tap { 0%,12%,55%,100% {transform:translateY(0)} 30% {transform:translateY(2.2px)} }
+@keyframes prop-tap-pause { 0%,18%,42%,100% {transform:translateY(0)} 10%,32% {transform:translateY(2.2px)} }
+@keyframes prop-tap-double { 0%,40%,100% {transform:translateY(0)} 12%,28% {transform:translateY(2px)} }
+@keyframes prop-scan { 0%,20%,85%,100% {transform:none} 40%,60% {transform:translate(-2px,-1px)} }
+@keyframes prop-ponder { 0%,25%,80%,100% {transform:none} 45%,60% {transform:translateY(-1px)} }
+@keyframes prop-steam { 0% {opacity:0;transform:translateY(2px)} 30%,65% {opacity:.7} 100% {opacity:0;transform:translateY(-3px)} }
+@keyframes prop-clock { 0%,65%,100% {transform:rotate(0)} 75% {transform:rotate(-3deg)} 85% {transform:rotate(1.5deg)} }
+[data-motion="reduced"] .dot-prop * {animation:none !important;}
+[data-motion="reduced"][data-cooperation-step] .pet-body {animation:none !important;}
+[data-dot-active="false"] .dot-prop *,[data-preview-paused="true"] .dot-prop * {animation-play-state:paused !important;}
+@media(prefers-reduced-motion:reduce) { .dot-prop *,[data-cooperation-step] .pet-body {animation:none !important;} }

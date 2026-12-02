@@ -1,0 +1,68 @@
+body { --agent-panel-width: clamp(360px, 30vw, 456px); }
+
+#relay-side-panel {
+  position:fixed;inset:0 0 0 auto;z-index:45;
+  width:var(--agent-panel-width);max-width:100%;height:100dvh;
+  display:flex;flex-direction:column;container-type:inline-size;
+  background:var(--surface);color:var(--ink);border-left:1px solid var(--line);
+}
+#relay-side-panel[hidden], #relay-side-panel dialog:not([open]) { display:none; }
+.relay-panel-bar {
+  flex:none;display:flex;align-items:center;gap:8px;
+  min-height:60px;padding:9px 14px 9px 20px;border-bottom:1px solid var(--line);
+}
+#relay-panel-heading {
+  flex:1;min-width:0;margin:0;font-size:16px;line-height:1.4;
+  font-weight:550;overflow-wrap:anywhere;
+}
+#relay-panel-heading:focus { outline:none; }
+.relay-panel-bar .icon-button { width:32px;height:32px;color:var(--muted); }
+.relay-panel-bar .icon { width:17px;height:17px; }
+.relay-panel-content { flex:1;min-height:0;min-width:0; }
+#relay-side-panel .relay-panel-content > dialog {
+  position:static;inset:auto;margin:0;width:100%;height:100%;
+  min-width:0;max-width:none;max-height:none;box-sizing:border-box;
+  padding:18px 20px 24px;overflow:auto;overscroll-behavior:contain;
+  background:var(--surface);color:var(--ink);border:0;border-radius:0;
+  box-shadow:none;transform:none;opacity:1;transition:none;font-family:var(--font);
+}
+#relay-side-panel :is([data-panel-dismiss],.relay-panel-heading-source) { display:none; }
+#relay-side-panel dialog > header:has(.relay-panel-heading-source) {min-height:0;margin:0;padding:0}
+#relay-side-panel .dialog-actions:empty {display:none}
+#relay-side-panel .workflow-planner nav {margin-top:0;gap:18px}
+#relay-side-panel .relay-settings section:first-of-type {border-top:0;padding-top:0}
+#relay-side-panel .settings-row {gap:10px}
+#relay-side-panel .settings-row :is(input:not([type=checkbox]),select) {max-width:64%}
+#relay-side-panel .patrol-dialog-actions {flex-wrap:wrap}
+#relay-side-panel .board-more-panel {
+  position:static;width:100%;min-width:0;padding:0;border:0;box-shadow:none;
+  gap:6px;background:transparent;
+}
+#relay-side-panel .board-more-panel :is(button,select,label) {min-height:34px}
+#relay-side-panel .relay-panel-content > .wf-task-panel {padding:0;overflow:hidden}
+
+/* The conversation already has an identity header. Put navigation alongside it. */
+#relay-side-panel[data-chat] .relay-panel-bar {
+  position:absolute;z-index:1;top:0;right:0;min-height:60px;
+  padding:8px 12px 8px 0;gap:2px;border:0;
+}
+#relay-side-panel[data-chat] #relay-panel-heading {display:none}
+#relay-side-panel .wf-dm > header {
+  flex:none;min-height:60px;padding:10px 52px 10px 16px;border-color:var(--line);
+}
+#relay-side-panel .wf-dm h2:focus {outline:none}
+#relay-side-panel[data-nested] .wf-dm > header {padding-right:86px}
+#relay-side-panel .wf-dm .wf-chat-composer {margin-bottom:max(12px,env(safe-area-inset-bottom))}
+@container (max-width:390px) {
+  #relay-side-panel .wp-agent {grid-template-columns:16px 34px minmax(74px,1fr) 63px;gap:7px}
+  #relay-side-panel .wp-portrait {width:34px;height:34px}
+  #relay-side-panel .wp-model-row {flex-wrap:wrap}
+  #relay-side-panel .wp-model-row select {flex:1 1 100%;width:100%;max-width:none}
+  #relay-side-panel .dot-editor select,#relay-side-panel .dot-editor input[type=range] {max-width:57%}
+  #relay-side-panel .eda-setup-agent {grid-template-columns:28px minmax(75px,.9fr) minmax(0,1fr);gap:7px}
+}
+@media(max-width:900px) {body {--agent-panel-width:clamp(310px,45vw,360px)}}
+@media(max-width:620px) {
+  body {--agent-panel-width:min(360px, calc(100vw - 40px))}
+  body.agent-panel-open .app-frame {margin-right:0}
+}

@@ -1,0 +1,67 @@
+'use strict';
+// Executed by the renderer in the isolated --verify-agent-panel profile.
+module.exports=async function verifyAgentPanel(){
+  const settle=()=>new Promise(resolve=>setTimeout(resolve,380));
+  const ids=['probe','sieve','scale','ink','lens'];
+  const agents=DJPlanner.validateAgents({agents:ids.map((id,i)=>({id,name:['小青','松松','杉杉','小墨','圆圆'][i],role:'核对订单',functionLabel:'订单核对'}))});
+  const goal='核对订单',task=(id,title,lane,needs=[])=>({id,title,lane,needs,stage:'review',instruction:goal});
+  const plan={stages:[{id:'review',name:'复核'}],tasks:[task('totals','金额汇总','scale'),task('brief','订单简报','lens',['totals'])]};
+  const project=DJPlanner.makeProject({name:'私聊验收',goal,inputs:[],agents,plan,source:'local-demo'});
+  project.workflow.mode='done';
+  project.workflow.versions={};
+  for(const item of project.tasks){
+    item.state='done';
+    const result={title:item.title,summary:'已完成汇总',content:'| 渠道 | 金额 |\n| --- | --- |\n| 门店 | 12 |',format:'markdown',version:1,createdAt:new Date().toISOString()};
+    project.workflow.results[item.id]=result;project.workflow.versions[item.id]=[result];
+  }
+  workspace.projects.push(project);switchProject(project.id);
+  const person=DJPeople.forMember(project,'scale'),checks={};
+  const versions=()=>JSON.stringify([project.tasks,project.workflow.results,project.workflow.versions,project.workflow.events]);
+  await settle();const initial=versions();
+  const viewport=document.getElementById('board-viewport');
+  const card=board.querySelector('.task');
+  render();checks.stableBoardCards=card===board.querySelector('.task');await settle();
+  const before=viewport.getBoundingClientRect().width;
+  const active=()=>document.querySelector('.wf-person-chat[open]');
+  const text=(field,value)=>{field.value=value;field.dispatchEvent(new Event('input',{bubbles:true}));};
+  tokens.get('scale').click();await settle();
+  let chat=active(),field=chat.querySelector('.person-chat-input');
+  const host=document.getElementById('relay-side-panel').getBoundingClientRect();
+  checks.nonModal=chat.dataset.personId===person.id&&!chat.matches(':modal');
+  const viewportBox=viewport.getBoundingClientRect();
+  checks.boardFitsBesidePanel=viewportBox.width<before&&viewportBox.right<=host.left+2;
+  viewport.scrollLeft=viewport.scrollWidth;
+  const visibleRails=[...board.querySelectorAll('.lane')].filter(e=>e.offsetWidth);
+  checks.lastRailReachable=visibleRails.at(-1).getBoundingClientRect().right<=viewportBox.right+2;
+  viewport.scrollLeft=0;
+  text(field,'上次的金额是怎么算的？');
+  checks.normalChat=chat.querySelector('.person-targets').hidden&&!chat.querySelector('.person-chat-send').hidden;
+  tokens.get('lens').click();await settle();
+  checks.agentSwitch=active().dataset.personId===DJPeople.forMember(project,'lens').id;
+  tokens.get('scale').click();await settle();chat=active();field=chat.querySelector('.person-chat-input');
+  checks.draftPreserved=field.value==='上次的金额是怎么算的？';
+  chat.querySelector('.wf-profile-link').click();
+  const profile=document.querySelector('.wf-agent-profile[open]');
+  checks.profile=!!profile?.querySelector('[data-profile-task="totals"]');
+  document.getElementById('relay-panel-back').click();
+  checks.returnToChat=active()===chat&&chat.querySelector('.person-chat-input')===field;
+  text(field,'请修改金额汇总，补上渠道小计');
+  const impact=chat.querySelector('.person-impact').textContent;
+  checks.reworkPreview=!chat.querySelector('.person-targets').hidden&&chat.querySelector('[data-target-task]').value==='totals'&&impact.includes('金额汇总')&&impact.includes('订单简报')&&!chat.querySelector('[data-rework-confirm]').disabled;
+  chat.querySelector('form').requestSubmit();
+  checks.previewKept=field.value==='请修改金额汇总，补上渠道小计'&&versions()===initial;
+  text(field,'');RelayPanels.clear();await settle();
+  const restored=viewport.getBoundingClientRect().width;
+  checks.restored=Math.abs(restored-before)<2;
+  DJWorkflow.openTask('totals');const panel=document.querySelector('.wf-task-panel[open]');
+  checks.taskHistory=!!panel.querySelector('[role="log"] .wf-chat-message.agent');
+  checks.markdownTable=!!panel.querySelector('.wf-chat-table table');
+  checks.detailsCollapsed=!panel.querySelector('.wf-chat-context').open;
+  panel.querySelector('.task-request-change').click();
+  checks.taskEntry=active().dataset.personId===person.id&&active().querySelector('[data-target-task]').value==='totals'&&!active().querySelector('.person-targets').hidden;
+  document.getElementById('relay-panel-back').click();
+  checks.sameTask=document.querySelector('.wf-task-panel[open]')===panel;
+  checks.noTaskExecution=versions()===initial;
+  return {checks,project:project.name,personId:person.id,preview:impact,
+    layout:{before,open:viewportBox.width,restored,viewportRight:viewportBox.right,panelLeft:host.left,windowWidth:innerWidth}};
+};

@@ -1,0 +1,39 @@
+[data-cooperation="waiting"]:not([data-cooperation-event]):not([data-mood="review"]):not([data-mood="error"]):not([data-mood="dragging"]) .pet-gaze {
+  animation: none;
+  transform: translateX(calc(var(--coop-direction, 0) * 2.5px));
+}
+[data-cooperation="waiting"]:not([data-cooperation-event]) .pet-eye-dots { display: block; }
+[data-cooperation="waiting"]:not([data-cooperation-event]) .pet-eye-arcs { display: none; }
+
+[data-cooperation-event="handoff"] .pet-eye-dots { display: block; }
+[data-cooperation-event="handoff"] .pet-eye-arcs { display: none; }
+[data-cooperation-event="handoff"] .pet-gaze {
+  animation: coop-gaze 2400ms ease both;
+}
+[data-cooperation-event="handoff"][data-cooperation-role="sender"] .pet-body {
+  animation: coop-send 2400ms ease both;
+}
+[data-cooperation-event="handoff"][data-cooperation-step="receive"] .pet-body {
+  animation: coop-receive 500ms ease both;
+}
+
+@keyframes coop-gaze {
+  0%, 100% { transform: none; }
+  22%, 82% { transform: translateX(calc(var(--coop-direction, 0) * 2.5px)); }
+}
+@keyframes coop-send {
+  0%, 100% { transform: none; }
+  25%,40% { transform: rotate(calc(var(--coop-direction, 0) * 1.5deg)); }
+  60%,76% { transform: none; }
+}
+@keyframes coop-receive {
+  0%, 100% { transform: none; }
+  35% { transform: translateY(1px) rotate(1deg); }
+  70% { transform: none; }
+}
+
+[data-dot-active="false"] .pet-art * { animation-play-state: paused !important; }
+[data-motion="reduced"] .pet-art * { animation: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .pet-art * { animation: none !important; }
+}

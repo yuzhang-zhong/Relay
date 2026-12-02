@@ -1,0 +1,32 @@
+# Local builds, imported workspaces and project research
+/桌面版/
+/迁移备份/
+/资料/
+/UFO-judge/
+/Agent DJ Board 竞品调研.md
+/*.lnk
+
+# Keep reproducible browser verification, exclude recorded user sessions
+/验收/*
+!/验收/本轮交互验证/
+/验收/本轮交互验证/*
+!/验收/本轮交互验证/*.cjs
+
+# Credentials, user configuration and generated output
+.env
+.env.*
+!.env.example
+**/providers.json
+**/project-folders.json
+**/codex-runs/
+**/Local Storage/
+**/Session Storage/
+**/Cache/
+*.log
+*.tmp
+*.bak
+node_modules/
+/.codex/
+/.agents/
+.DS_Store
+Thumbs.db

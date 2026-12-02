@@ -1,0 +1,36 @@
+.sidebar{display:flex;flex-direction:column}
+.sidebar-body{flex:1;min-height:0;overflow:auto}
+.sidebar-footer{padding:16px 8px 0;margin-top:auto}
+.sidebar-footer button{border:0;background:none;padding:6px 0;color:var(--muted);font-size:12px}
+.sidebar-footer button:hover{color:var(--ink)}
+.relay-settings{width:min(480px,calc(100vw - 40px));max-height:85vh;overflow:auto;padding:22px 26px;border:1px solid #dfdfdc;border-radius:5px;background:#fff;color:#262725;box-shadow:0 18px 70px #0002}
+.relay-settings::backdrop{background:#0004}
+.relay-settings header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.relay-settings h2{margin:0;font-size:18px;font-weight:600}
+.relay-settings section{padding:15px 0;border-top:1px solid #ececea}
+.relay-settings h3{margin:0 0 9px;color:#747570;font-size:11px;font-weight:500}
+.settings-row{display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:36px;font-size:13px}
+.relay-settings select{min-width:115px;border:1px solid #dededb;border-radius:3px;padding:5px 8px;background:#fff;font-size:12px}
+.relay-settings input[type=checkbox]{width:15px;height:15px;accent-color:#30332f}
+.relay-settings input:not([type=checkbox]){width:180px;min-width:0;border:1px solid #dededb;border-radius:3px;padding:6px 8px;background:#fff;font:inherit;font-size:12px;color:inherit}
+.relay-settings button:not(.icon-button){padding:5px 8px;background:transparent;border:1px solid #dededb;border-radius:3px;font-size:12px}
+.relay-settings button:hover{background:#f5f5f3}
+.settings-muted,.settings-hint{color:#757670;font-size:11px}
+.settings-hint{margin:7px 0 0}
+.settings-muted button{border:0!important;color:#555}
+.settings-data{display:flex;gap:8px;flex-wrap:wrap}
+.relay-settings footer{display:flex;gap:12px;justify-content:space-between;border-top:1px solid #ececea;padding-top:14px;font-size:11px;color:#777;min-height:32px}
+#settings-status[data-error=true]{color:#a14436}
+.settings-provider-form{padding:8px 0 13px;margin:3px 0 10px;border-bottom:1px solid #ececea}
+.settings-provider-form[hidden],.relay-settings [hidden]{display:none!important}
+.settings-provider-label{display:none}
+.settings-provider-form details{margin:6px 0 10px;font-size:12px;color:#777}
+.settings-provider-form summary{cursor:pointer;width:max-content}
+.settings-provider-form input:not([type=checkbox]){width:220px}
+.settings-provider-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:12px}
+.relay-settings #settings-provider-save{background:#313b35;color:#fff;border-color:#313b35}
+.relay-settings #settings-provider-remove{border-color:transparent;color:#85857f;margin-left:auto;padding-inline:3px}
+.relay-settings [aria-busy=true]{cursor:progress}
+.relay-settings :disabled{opacity:.5;cursor:default}
+.relay-settings{overscroll-behavior:contain}
+@media(max-width:520px){.settings-provider-form input:not([type=checkbox]){width:55%}.settings-row{gap:12px}}

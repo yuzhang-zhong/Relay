@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DJ Board · 零售订单探索</title>
+<style>
+:root{color-scheme:light;--page:#faf9f5;--ink:#242722;--muted:#62665d;--quiet:#787b72;--rail:#dadad1;--tile:#efeee8;--future:#f2f1ec;--clay:#8c4b2d;--target:#f8eee8;--ring:#bc8370;--font:"Noto Sans SC","Microsoft YaHei","PingFang SC",system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font-family:var(--font);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit}
+button:focus-visible{outline:2px solid var(--clay);outline-offset:4px}
+.shell{max-width:1440px;min-height:910px;margin:auto;padding:36px 64px 62px}
+.masthead{display:flex;align-items:center;justify-content:space-between}
+.brand{display:inline-flex;align-items:center;gap:10px;font-size:17px;font-weight:650;letter-spacing:-.3px}
+.brand-mark{width:26px;height:26px;display:flex;align-items:center;justify-content:center;gap:2.4px;background:#303b2a;border-radius:7px}
+.brand-mark i{width:3px;border-radius:2px;background:#f0f0e5;height:12px}
+.brand-mark i:nth-child(2){height:16px}.brand-mark i:nth-child(3){height:8px}
+.actions{display:flex;align-items:center;gap:14px}
+.tag{display:inline-flex;align-items:center;white-space:nowrap;padding:4px 9px;border-radius:20px;background:#eeede5;color:var(--muted);font-size:11px;line-height:16px}
+.reset{border:0;background:none;padding:4px 0;color:var(--muted);font-size:12px;cursor:pointer}
+.reset:hover{text-decoration:underline}
+.project{margin:36px 0 0}
+h1{margin:0;font-size:40px;font-weight:750;line-height:56px;letter-spacing:-.8px}
+.project-details{display:flex;align-items:center;justify-content:space-between;gap:24px;margin:7px 27px 0 2px}
+.source,.instruction{margin:0;color:var(--muted);font-size:14px;line-height:22px}
+.instruction{font-size:13px;white-space:nowrap}
+.instruction::before{content:"";display:inline-block;width:7px;height:7px;margin-right:8px;vertical-align:1px;border-radius:50%;background:#a96c58}
+.viewport{overflow-x:auto;scrollbar-color:#d3d1c8 transparent}
+.board{--row-1:152px;--row-2:324px;--row-3:509px;display:grid;grid-template-columns:199px repeat(5,minmax(0,1fr));column-gap:22px;min-width:960px;width:calc(100% - 28px);height:632px;margin-top:34px;position:relative}
+.lane,.milestones{position:relative;min-width:0}
+.lane::before{content:"";position:absolute;top:108px;bottom:9px;left:50%;width:1px;background:var(--rail)}
+.lane-head{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px}
+.agent-name{margin:0;font-size:15.5px;font-weight:700;line-height:22px}
+.agent-role{margin:0;color:var(--muted);font-size:12px;line-height:19px}
+.avatar{--size:52px;position:relative;width:var(--size);height:var(--size);flex:none;border:0;border-radius:50%;background:transparent;padding:0;cursor:grab;touch-action:none;user-select:none}
+.avatar svg{display:block;width:100%;height:100%;pointer-events:none}
+.avatar.is-selected{outline:2px solid #806a5e;outline-offset:4px}
+.avatar.is-origin{opacity:.5}
+.drag-avatar{position:fixed;z-index:10;left:0;top:0;--size:30px;pointer-events:none;will-change:transform}
+body.dragging{cursor:grabbing;user-select:none}
+body.dragging button{cursor:grabbing}
+.checkpoint-label{position:absolute;top:52px;left:0;margin:0;font:500 11.5px/17px ui-monospace,Consolas,monospace;letter-spacing:1.45px;color:var(--quiet)}
+.milestone{position:absolute;top:var(--row);left:0;width:100%}
+.milestone-title{display:flex;align-items:center;gap:8px}
+.number{font:500 12px/18px ui-monospace,Consolas,monospace;color:var(--quiet)}
+.milestone h2{margin:0;font-size:17px;font-weight:700;line-height:25px;white-space:nowrap}
+.milestone p{margin:7px 0 0;font-size:12px;line-height:19px;color:var(--quiet)}
+.milestone .done{background:#e7eddf;color:#4e6842}
+.milestone .waiting,.milestone .question{background:#f2e8d9;color:var(--clay)}
+.milestone .question{display:inline-block;margin-top:7px;padding:5px 9px;border-radius:7px;font-size:12px;line-height:18px}
+.current .number{color:var(--clay)}
+.task{position:absolute;top:var(--row);left:50%;width:min(176px,100%);height:82px;transform:translateX(-50%);border-radius:10px;background:var(--tile);text-align:center}
+.task.future{background:var(--future)}
+.task.featured:not(.assigned){background:var(--target);outline:1px dashed var(--ring);outline-offset:-1px}
+.task.drop-ready{outline:2px solid var(--ring)!important;outline-offset:3px!important;background:#f4e8df;box-shadow:0 0 0 6px rgb(188 131 112 / 10%)}
+.task-title,.task-meta{position:absolute;left:6px;right:6px;margin:0;pointer-events:none;white-space:nowrap}
+.task-title{top:7px;font-size:13.5px;font-weight:550;line-height:18px}
+.task-meta{bottom:6px;color:var(--quiet);font-size:11.5px;line-height:16px}
+.task.future .task-title{color:var(--muted)}
+.task.featured:not(.assigned) .task-meta{color:var(--clay)}
+.task-hit{position:absolute;inset:0;border:0;background:transparent;border-radius:inherit;cursor:pointer}
+.task .avatar{position:absolute;z-index:1;left:50%;top:50%;--size:28px;transform:translate(-50%,-50%)}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(max-width:1160px){.shell{padding-left:32px;padding-right:32px}.board{width:100%;grid-template-columns:167px repeat(5,minmax(0,1fr));column-gap:14px}.project-details{margin-right:0}}
+@media(max-width:690px){.shell{padding:24px 20px 42px}.project{margin-top:28px}h1{font-size:32px;line-height:48px}.project-details{align-items:flex-start;flex-direction:column;gap:8px}.board{margin-top:24px}}
+@media(prefers-reduced-motion:no-preference){.task{transition:background-color .12s,box-shadow .12s}}
+</style>
+</head>
+<body>
+<main class="shell">
+  <header class="masthead">
+    <div class="brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>DJ Board</div>
+    <div class="actions"><span class="tag">示例工作区</span><button class="reset" id="reset" type="button">重置分配</button></div>
+  </header>
+  <section class="project" aria-labelledby="project-title">
+    <h1 id="project-title">零售订单探索</h1>
+    <div class="project-details">
+      <p class="source">探索性数据分析&nbsp;&nbsp; / &nbsp;&nbsp;orders.csv&nbsp;&nbsp; · &nbsp;&nbsp;12,480 行 × 18 列</p>
+      <p id="instructions" class="instruction">拖动圆点，松手分配任务</p>
+    </div>
+  </section>
+  <div class="viewport">
+    <div class="board" id="board" aria-label="探索性数据分析任务板" aria-describedby="instructions">
+      <section class="milestones" aria-label="里程碑">
+        <p class="checkpoint-label">CHECKPOINTS</p>
+        <div class="milestone" style="--row:var(--row-1)">
+          <div class="milestone-title"><span class="number">01</span><h2>数据体检</h2><span class="tag done">已通过</span></div>
+          <p>字段与原始记录已抽查</p>
+        </div>
+        <div class="milestone current" style="--row:var(--row-2)">
+          <div class="milestone-title"><span class="number">02</span><h2>清洗与探索</h2><span class="tag waiting">待确认</span></div>
+          <p>发现 186 条重复订单</p><span class="question">按订单 ID 去重？</span>
+        </div>
+        <div class="milestone" style="--row:var(--row-3)">
+          <div class="milestone-title"><span class="number">03</span><h2>发现与复核</h2><span class="tag">等待</span></div>
+          <p>核对图表与结论口径</p>
+        </div>
+      </section>
+    </div>
+  </div>
+  <p class="sr-only" id="announcement" role="status"></p>
+</main>
+<script>
+"use strict";
+const bots = [
+  { id: "probe", name: "探针", role: "数据体检", color: "#9BAF73", shape: "M8 33C8 22 15 15 25 14L23 6Q31 7 35 16C44 18 49 25 49 33C49 44 40 49 28 49C16 49 8 44 8 33Z", eyes: [[23,31],[33,31]] },
+  { id: "sieve", name: "筛子", role: "数据清洗", color: "#91A4D4", shape: "M7 16Q7 12 12 12H44Q49 12 49 17V24C49 40 40 48 28 48C16 48 7 40 7 24Z", eyes: [[23,27],[33,27]] },
+  { id: "scale", name: "刻度", role: "统计分析", color: "#B395C6", shape: "M7 43V28Q7 24 11 24H18V17Q18 13 22 13H30V9Q30 5 34 5H44Q48 5 48 9V43Q48 48 43 48H12Q7 48 7 43Z", eyes: [[25,34],[35,34]] },
+  { id: "ink", name: "墨点", role: "可视化", color: "#D58E78", shape: "M29 6C36 15 48 24 48 35C48 44 40 50 28 50C17 50 8 44 8 35C8 25 18 17 29 6Z", eyes: [[23,34],[33,34]] },
+  { id: "lens", name: "镜片", role: "质量复核", color: "#D6B759", shape: "M5 26C11 16 19 12 29 13C38 13 47 17 51 24Q53 28 49 33C44 40 36 44 27 43C16 43 9 38 5 32Q3 29 5 26Z", eyes: [[23,28],[33,28]] },
+];
+const tasks = [
+  { id: "types", lane: "probe", row: 1, title: "字段与类型", detail: "18 列已识别", occupant: "probe" },
+  { id: "missing", lane: "scale", row: 1, title: "缺失值概览", detail: "3 列需关注", occupant: "scale" },
+  { id: "plot-fields", lane: "ink", row: 1, title: "确认绘图字段", detail: "订单金额已识别", occupant: "ink" },
+  { id: "audit", lane: "lens", row: 1, title: "抽查原始记录", detail: "已通过 · 20 条", occupant: "lens" },
+  { id: "dedupe", lane: "sieve", row: 2, title: "识别重复订单", detail: "发现 186 条重复", occupant: "sieve" },
+  { id: "stats", lane: "scale", row: 2, title: "分布与异常", detail: "等待清洗", future: true },
+  { id: "raw-plot", lane: "ink", row: 2, title: "绘制原始金额分布", detail: "拖入圆点以分配", featured: true },
+  { id: "charts", lane: "ink", row: 3, title: "整理发现图表", detail: "待开始", future: true },
+  { id: "verify", lane: "lens", row: 3, title: "复核结论口径", detail: "待开始", future: true },
+];
+const botsById = new Map(bots.map(bot => [bot.id, bot]));
+const tasksById = new Map(tasks.map(task => [task.id, task]));
+const board = document.getElementById("board");
+const instruction = document.getElementById("instructions");
+const announcement = document.getElementById("announcement");
+const defaultInstruction = instruction.textContent;
+const initial = new Map(tasks.filter(task => task.occupant).map(task => [task.id, task.occupant]));
+const cards = new Map();
+let assignments = new Map(initial);
+let drag = null;
+let selection = null;
+let suppressClick = null;
+
+function element(tag, className, copy) {
+  const node = document.createElement(tag);
+  node.className = className;
+  if (copy !== undefined) node.textContent = copy;
+  return node;
+}
+function graphic(bot) {
+  const ns = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(ns, "svg");
+  svg.setAttribute("viewBox", "0 0 56 56");
+  svg.setAttribute("aria-hidden", "true");
+  const shape = document.createElementNS(ns, "path");
+  shape.setAttribute("d", bot.shape);
+  shape.setAttribute("fill", bot.color);
+  svg.append(shape);
+  for (const [x, y] of bot.eyes) {
+    const eye = document.createElementNS(ns, "circle");
+    eye.setAttribute("cx", x);
+    eye.setAttribute("cy", y);
+    eye.setAttribute("r", "2.1");
+    eye.setAttribute("fill", "#242722");
+    svg.append(eye);
+  }
+  return svg;
+}
+function avatar(bot, context) {
+  const button = element("button", "avatar");
+  button.type = "button";
+  button.dataset.bot = bot.id;
+  button.append(graphic(bot));
+  button.setAttribute("aria-label", "选择 " + bot.name + "，" + context);
+  return button;
+}
+function select(botId) {
+  selection = selection === botId ? null : botId;
+  instruction.textContent = selection ? "已选择 " + botsById.get(selection).name + "，点击任务分配" : defaultInstruction;
+  board.querySelectorAll(".avatar").forEach(button => {
+    const selected = button.dataset.bot === selection;
+    button.classList.toggle("is-selected", selected);
+    button.setAttribute("aria-pressed", String(selected));
+  });
+}
+function renderAssignments() {
+  for (const task of tasks) {
+    const { card, hit, meta } = cards.get(task.id);
+    card.querySelector(".avatar")?.remove();
+    const botId = assignments.get(task.id);
+    const bot = botsById.get(botId);
+    card.classList.toggle("assigned", Boolean(bot));
+    hit.setAttribute("aria-label", "分配任务：" + task.title + (bot ? "，当前为" + bot.name : "，待分配"));
+    meta.textContent = bot && botId !== task.occupant ? "已分配给" + bot.name : task.detail;
+    if (bot) card.append(avatar(bot, "任务：" + task.title));
+  }
+}
+function assign(botId, taskId) {
+  const bot = botsById.get(botId);
+  const task = tasksById.get(taskId);
+  if (!bot || !task) return;
+  if (assignments.get(taskId) === botId) {
+    if (selection) select(selection);
+    return;
+  }
+  for (const [id, assignedBot] of assignments) {
+    if (assignedBot === botId) assignments.delete(id);
+  }
+  const previous = botsById.get(assignments.get(taskId));
+  assignments.set(taskId, botId);
+  if (selection) select(selection);
+  renderAssignments();
+  announcement.textContent = bot.name + "已分配至" + task.title + (previous ? "，" + previous.name + "已回到可分配状态。" : "。");
+}
+function cardAt(event) {
+  return document.elementFromPoint(event.clientX, event.clientY)?.closest("[data-task]") ?? null;
+}
+function updateTarget(next) {
+  if (drag.target === next) return;
+  drag.target?.classList.remove("drop-ready");
+  next?.classList.add("drop-ready");
+  drag.target = next;
+}
+function startDrag(event) {
+  if (drag || event.button !== 0 || !event.isPrimary) return;
+  const source = event.target.closest(".avatar");
+  if (!source) return;
+  suppressClick = null;
+  drag = { source, id: event.pointerId, x: event.clientX, y: event.clientY, ghost: null, target: null };
+  source.setPointerCapture(event.pointerId);
+}
+function moveDrag(event) {
+  if (!drag || event.pointerId !== drag.id) return;
+  if (!drag.ghost) {
+    if (Math.hypot(event.clientX - drag.x, event.clientY - drag.y) < 5) return;
+    const ghost = element("span", "avatar drag-avatar");
+    ghost.append(graphic(botsById.get(drag.source.dataset.bot)));
+    ghost.setAttribute("aria-hidden", "true");
+    drag.ghost = ghost;
+    document.body.append(ghost);
+    if (drag.source.closest(".task")) drag.source.classList.add("is-origin");
+    document.body.classList.add("dragging");
+  }
+  event.preventDefault();
+  drag.ghost.style.transform = "translate(" + (event.clientX - 15) + "px, " + (event.clientY - 15) + "px)";
+  updateTarget(cardAt(event));
+}
+function endDrag(event, canceled) {
+  if (!drag || (event && event.pointerId !== drag.id)) return;
+  const active = drag;
+  const target = active.ghost && !canceled ? cardAt(event) : null;
+  drag = null;
+  active.target?.classList.remove("drop-ready");
+  active.ghost?.remove();
+  active.source.classList.remove("is-origin");
+  document.body.classList.remove("dragging");
+  if (active.source.hasPointerCapture(active.id)) active.source.releasePointerCapture(active.id);
+  if (active.ghost) suppressClick = active.source;
+  if (target) assign(active.source.dataset.bot, target.dataset.task);
+}
+
+for (const bot of bots) {
+  const lane = element("section", "lane");
+  lane.setAttribute("aria-label", bot.role);
+  const header = element("div", "lane-head");
+  header.append(avatar(bot, bot.role), element("p", "agent-name", bot.name), element("p", "agent-role", bot.role));
+  lane.append(header);
+  for (const task of tasks.filter(task => task.lane === bot.id)) {
+    const card = element("div", "task" + (task.featured ? " featured" : "") + (task.future ? " future" : ""));
+    card.dataset.task = task.id;
+    card.style.setProperty("--row", "var(--row-" + task.row + ")");
+    const title = element("p", "task-title", task.title);
+    const meta = element("p", "task-meta", task.detail);
+    const hit = element("button", "task-hit");
+    hit.type = "button";
+    card.append(title, meta, hit);
+    lane.append(card);
+    cards.set(task.id, { card, hit, meta });
+  }
+  board.append(lane);
+}
+renderAssignments();
+board.addEventListener("pointerdown", startDrag);
+board.addEventListener("pointermove", moveDrag);
+board.addEventListener("pointerup", event => endDrag(event, false));
+board.addEventListener("pointercancel", event => endDrag(event, true));
+board.addEventListener("lostpointercapture", event => endDrag(event, true));
+board.addEventListener("click", event => {
+  const bot = event.target.closest(".avatar");
+  if (bot) {
+    if (suppressClick === bot) {
+      suppressClick = null;
+      return;
+    }
+    select(bot.dataset.bot);
+  } else if (selection && event.target.closest(".task-hit")) {
+    assign(selection, event.target.closest("[data-task]").dataset.task);
+  }
+});
+document.addEventListener("keydown", event => {
+  if (event.key !== "Escape") return;
+  if (drag) endDrag(null, true);
+  if (selection) select(selection);
+});
+document.getElementById("reset").addEventListener("click", () => {
+  if (drag) endDrag(null, true);
+  if (selection) select(selection);
+  assignments = new Map(initial);
+  renderAssignments();
+  announcement.textContent = "已恢复初始分配。";
+});
+</script>
+</body>
+</html>

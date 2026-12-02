@@ -1,0 +1,94 @@
+/* Relay's working surfaces: quiet neutrals, precise edges, purposeful motion. */
+:root{--canvas:#fdfdfc;--surface:#fdfdfc;--sidebar:#f5f5f3;--ink:#252624;--muted:#62645f;--quiet:#73756f;--line:#e8e8e3;--line-strong:#cccec7;--rail:#e5e6df;--hover:#eeefea;--accent-soft:#f1f2ee;--accent-line:#9ca396;--ui-ease:cubic-bezier(.2,0,0,1)}
+body{font-weight:400;text-rendering:optimizeLegibility}
+.brand{letter-spacing:-.2px}.masthead h1{font-size:16px;font-weight:600;letter-spacing:-.3px}
+.masthead-actions :is(.plain,.secondary){font-size:12px;font-weight:500}
+.project-heading{gap:3px 12px}.eda-source{font-size:11px;color:var(--quiet)}
+.project-row.selected{background:#e9eae4}.project-row.selected .project-link{font-weight:500}
+.project-link .icon{width:15px;height:15px;color:#777a71}.project-link{font-size:12px;min-height:36px}
+.section-head{font-size:11px;color:#777a72}.sidebar-footer{border-top:1px solid var(--line);margin-inline:8px;padding-inline:0;padding-top:8px}
+.task{border-color:#e2e4dc;border-radius:4px;background:var(--surface)}
+.task[data-state=done]{border-color:#e8e9e3;background:#fafbf8}
+.task[data-state=blocked]{border-color:#eeeeea;background:var(--surface)}
+.task[data-state=doing] {
+  background: #fff;
+  border-color: #dedede;
+}
+.task[data-state=doing] .task-meta {color:#555}
+.task[data-state=error]{border-color:#bb8a78;background:#fbf6f2}
+.task-title{font-size:12px;font-weight:500;top:8px}.task-meta{font-size:10px;color:#74786e}
+.task[data-state=blocked] .task-title{color:#73776e}
+.task:has(.task-hit:focus-visible){outline:2px solid #555;outline-offset:2px}.task-hit:focus-visible{outline:none}
+.task.drop-ready{outline:1px dashed #666;outline-offset:2px;background:#f6f6f6}
+.lane.is-active::before{width:1px;background:#95a088}
+.agent-name{font-size:12px;font-weight:500;gap:5px}.agent-function{font-size:10px;color:#7a7d74}
+.agent-name.eda-role[aria-disabled=false]{cursor:pointer}
+.milestone h2{font-size:12px;font-weight:500}.number{font-size:10px;color:#8a8e83}
+.stage-approve{font-weight:500;font-size:11px;min-height:28px}
+:is(.dialog,.workflow-planner,.relay-settings,.wf-task-panel,.board-more-panel){font-family:var(--font);overscroll-behavior:contain}
+:is(.dialog,.workflow-planner,.relay-settings){background:var(--surface);color:var(--ink);border:1px solid #dcdfd5;border-radius:6px;box-shadow:0 16px 64px #20261b14,0 2px 8px #20261b0a}
+:is(.dialog,.workflow-planner,.relay-settings)::backdrop{background:#20251c30}
+:is(.dialog,.workflow-planner,.relay-settings) :is(input:not([type=checkbox]):not([type=range]):not([type=color]),textarea,select){border-color:#92978b;border-radius:3px;background:#fff;line-height:1.6}
+:is(.dialog,.workflow-planner,.relay-settings) :is(input,textarea)::placeholder{color:#868b80}
+:is(.dialog,.workflow-planner,.relay-settings) :focus-visible{outline:2px solid #69765d;outline-offset:2px}
+.workflow-planner{padding:26px 28px;max-height:88dvh;overflow:auto}.workflow-planner h2{font-size:16px}
+.workflow-planner nav{gap:24px;font-size:11px;margin:18px 0 22px}.workflow-planner nav .current{color:var(--ink);box-shadow:0 1px var(--ink)}
+.wp-field{margin:16px 0;gap:7px}.wp-field>span{font-size:11px;color:#656b5f}
+.wp-field input:not([type=color]),.wp-field textarea,.wp-field select{padding:8px 10px}
+.workflow-planner .wp-folder{display:flex;align-items:center;gap:9px;text-align:left;padding:10px 12px;border-color:#ced2c7;border-style:dashed;background:#f8f9f5;min-height:42px}
+.wp-folder .icon{width:17px;height:17px;color:#6e7865}.wp-folder-label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wp-files{font-size:11px;color:#757b6e;margin-top:-7px;line-height:1.6}
+.wp-note,.wp-source{color:#73796c}.workflow-planner .wp-next{background:#30372b;border-color:#30372b;font-weight:500;min-height:33px}
+.workflow-planner footer{margin-top:24px}.workflow-planner[aria-busy=true] .wp-next{cursor:progress}
+.relay-settings h2{font-size:16px}.relay-settings select{background:#fff}
+.board-more-panel{border-color:var(--line);box-shadow:0 6px 24px #20261b10;gap:3px}
+.wf-chat-thread{overscroll-behavior:contain}
+body.layout-shifting .pet-token{transition:none!important}
+.board>.pet-token{left:var(--x,0px);transform:translate(-50%,calc(var(--y,0px) - 50%))}
+@media(hover:hover){
+ .task:hover{border-color:#bdbdbd}.task:hover .task-hit{background:#0000}
+ .project-row:not(.selected):hover{background:#edeee8}
+ .agent-name.eda-role[aria-disabled=false]:hover{background:var(--hover)}
+ .workflow-planner .wp-folder:hover{background:#f0f3e9;border-color:#98a58d}
+}
+@media(prefers-reduced-motion:no-preference){
+ .icon-button,.primary,.secondary,.plain,.stage-approve,.workflow-planner button,.relay-settings button{transition:background-color 120ms ease,color 120ms ease,scale 150ms ease-out}
+ :is(.icon-button,.primary,.secondary,.plain,.stage-approve,.workflow-planner button,.relay-settings button):not(:disabled):active{scale:.96}
+ .task{transition:background-color 140ms ease,border-color 140ms ease,box-shadow 140ms ease}
+ .project-row{transition:background-color 100ms ease}
+ .pet-token:not(.drag-avatar){transition:transform 240ms var(--ui-ease)}
+}
+@media(prefers-reduced-motion:reduce){.pet-token,.app-frame{transition:none}}
+@media(forced-colors:active){.task[data-state=doing]{outline:2px solid Highlight}.project-row.selected{outline:1px solid Highlight}}
+.wp-model-row{display:flex;align-items:center;gap:8px;font-size:11px;color:#70766a;min-width:0;margin-top:3px}
+.wp-model-row>span{flex:none}.wp-identity .wp-agent-model{width:100%;min-width:0;max-width:240px;border:0;border-radius:3px;padding:3px 18px 3px 0;background:transparent;color:#454c3f;font-size:11px;cursor:pointer}
+.wp-identity .wp-agent-model:focus-visible{outline:2px solid #69765d}.wp-agent-model:disabled{opacity:.5;cursor:default}
+/* Desktop proportions informed by Codex's packaged 13/12px type hierarchy.
+   Relay keeps a narrower 240px navigation because five rails share the canvas. */
+.app-frame{grid-template-columns:240px minmax(0,1fr)}
+.masthead{min-height:60px}.masthead h1{font-size:19px;line-height:1.35;font-weight:550;letter-spacing:0}
+.project-link{font-size:13px;min-height:32px}.project-row.selected .project-link{font-weight:500}
+.task-title,.agent-name{font-size:13px}.task-meta,.agent-function,.eda-source{font-size:12px}
+.milestone h2{font-size:13px}.number{font-size:11px}.section-head{font-size:12px}
+.wp-field>span,.wp-note,.wp-source,.wp-files{font-size:12px}.workflow-planner nav{font-size:12px}
+@media(max-width:1200px){body.agent-panel-open .app-frame{grid-template-columns:0 minmax(0,1fr)}}
+@media(max-width:1020px){.app-frame{grid-template-columns:200px minmax(0,1fr)}}
+@media(max-width:760px){
+  body.agent-panel-open .sidebar,.app-frame.sidebar-collapsed .sidebar{display:none}
+}
+
+.board.is-workflow .milestone h2 {
+  font-size:14px;line-height:1.45;font-weight:550;color:#292929;
+}
+.board.is-workflow .number {font-size:11px;line-height:1.45;color:#707070}
+.board.is-workflow .agent-name {font-size:14px;font-weight:550;color:#262626}
+.board.is-workflow .agent-function {font-size:12px;font-weight:400;color:#656565}
+.board.is-workflow .task-title {
+  font-size:13px;line-height:1.5;font-weight:450;letter-spacing:0;color:#252525;
+}
+.board.is-workflow .task[data-state=blocked] .task-title {color:#646464}
+.wf-dm .wf-dm-identity h2 {font-size:15px;line-height:1.4;font-weight:550}
+.wf-dm .wf-chat-message, .wf-dm .wf-chat-composer .wf-chat-input {
+  font-size:13px;line-height:1.65;
+}
+.wf-dm .wf-chat-document {font-size:13px;line-height:1.65}
