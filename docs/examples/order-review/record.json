@@ -1,0 +1,214 @@
+{
+  "format": "relay-public-order-review-record-v1",
+  "description": "Sanitized extraction from a locally retained real Codex run on synthetic orders. This record is not a complete provider trace and was not created by rerunning a model.",
+  "input": {
+    "file": "orders.csv",
+    "origin": "The literal synthetic CSV in the original begin.cjs; no customer data.",
+    "sha256": "3b01fd95e7a478030526cf1ca0ada41ccbd14ac8b540d40557b6ded244def000"
+  },
+  "source": {
+    "dateUTC": "2026-11-16",
+    "provider": "codex",
+    "requestedModel": null,
+    "note": "The configured Codex CLI default was used; the original record does not identify an exact requested model. Original logs stay local. Only allowlisted fields are included; paths, session IDs, raw execution events and unrelated workspace data are omitted.",
+    "files": [
+      {
+        "file": "begin.cjs",
+        "sha256": "dd82142084e133a9e2dde24365836b457101a4274777735702ac8583bc2f9fc2"
+      },
+      {
+        "file": "首轮结果.json",
+        "sha256": "34f67873dc0cb1a8db04138f1e140740dfebac7e028c8b5c49f3d92462fe4e24"
+      },
+      {
+        "file": "发送前提示.json",
+        "sha256": "ce68636376cce11a1fd35b3d5dc40c96ee05992c96995e8df23c7ea1b67c9c82"
+      },
+      {
+        "file": "返工后结果.json",
+        "sha256": "4c5b1b9232c86598d8fbdafa939cdda628875d5d212c4c1a11d4211ad01e5021"
+      },
+      {
+        "file": "核准证据补算.json",
+        "sha256": "5dc20b2eb211569531066cf6206a9df16c7f2d16ecef2737072c402b484bfb35"
+      }
+    ]
+  },
+  "checkpoint": {
+    "stageId": "inspect",
+    "stageName": "质量与处理规则",
+    "approvedAt": "2026-11-16T03:17:25.317Z",
+    "versions": {
+      "profile": 1,
+      "quality": 1
+    }
+  },
+  "preview": {
+    "member": "寻迹",
+    "instruction": "请在金额统计末尾新增「渠道金额核对」表，按线上、门店分别列订单数、非空金额笔数、已知金额小计、占已知总额的百分比（两位小数），最后写出两渠道小计相加等于总额的算式，标明 A06 的处理。",
+    "text": "将重跑按确认规则复算金额、整理订单复盘简报",
+    "button": "重跑 2 项"
+  },
+  "phases": [
+    {
+      "phase": "initial-run",
+      "versions": {
+        "profile": 1,
+        "quality": 1,
+        "totals": 1,
+        "brief": 1
+      },
+      "totals": "上游仅提供 quality-v1，报告明确规则尚未获人工确认，未提供确认记录或返工后的新版规则，因此暂不能执行金额复算。",
+      "brief": "上游 totals-v1 未执行金额复算：处理规则缺少人工核准证据。当前无法报告订单总额、均值、中位数或各渠道金额。"
+    },
+    {
+      "phase": "confirmed-private-chat-rework",
+      "versions": {
+        "profile": 1,
+        "quality": 1,
+        "totals": 2,
+        "brief": 2
+      },
+      "affected": [
+        "totals",
+        "brief"
+      ],
+      "totals": "输入未提供人工核准记录，质量报告仍标注规则待确认。按其中拟定规则试算：去重后8单、非空金额7笔、已知总额900；以下结果不作为已获人工确认的正式统计。",
+      "brief": "依据上游 totals-v2：按拟定规则去重后8单，7笔已知金额合计900；线上570，门店330。处理规则缺少人工核准证据，结果仅供试算参考。"
+    },
+    {
+      "phase": "approval-evidence-fix-and-explicit-rerun",
+      "versions": {
+        "profile": 1,
+        "quality": 1,
+        "totals": 3,
+        "brief": 3
+      },
+      "affected": [
+        "totals",
+        "brief"
+      ],
+      "totals": "依据已获人工批准的 quality-v1 规则去重并保留缺失金额订单：共8个订单，7笔非空金额，已知总额900，均值128.57，中位数120；线上570，门店330。",
+      "brief": "按已确认规则处理后共8个订单，7笔金额已知，已知总额900；线上570，门店330。A06金额缺失，总额及渠道占比均仅反映已知金额。"
+    }
+  ],
+  "finalArtifacts": {
+    "profile": {
+      "version": 1,
+      "provider": "codex",
+      "requestedModel": null,
+      "source": "api",
+      "inputVersions": {},
+      "summary": "共3列、9条原始数据、8个不同订单编号；渠道为线上和门店。",
+      "checkpointApprovals": []
+    },
+    "quality": {
+      "version": 1,
+      "provider": "codex",
+      "requestedModel": null,
+      "source": "api",
+      "inputVersions": {},
+      "summary": "逐行检查9条数据：A03出现2次，两行完全相同；A06金额缺失。已列出拟处理规则，尚待用户确认。",
+      "checkpointApprovals": []
+    },
+    "totals": {
+      "version": 3,
+      "provider": "codex",
+      "requestedModel": null,
+      "source": "api",
+      "inputVersions": {
+        "profile": 1,
+        "quality": 1
+      },
+      "summary": "依据已获人工批准的 quality-v1 规则去重并保留缺失金额订单：共8个订单，7笔非空金额，已知总额900，均值128.57，中位数120；线上570，门店330。",
+      "checkpointApprovals": [
+        {
+          "stageId": "inspect",
+          "stageName": "质量与处理规则",
+          "approvedAt": "2026-11-16T03:17:25.317Z",
+          "versions": {
+            "profile": 1,
+            "quality": 1
+          }
+        }
+      ]
+    },
+    "brief": {
+      "version": 3,
+      "provider": "codex",
+      "requestedModel": null,
+      "source": "api",
+      "inputVersions": {
+        "totals": 3
+      },
+      "summary": "按已确认规则处理后共8个订单，7笔金额已知，已知总额900；线上570，门店330。A06金额缺失，总额及渠道占比均仅反映已知金额。",
+      "checkpointApprovals": [
+        {
+          "stageId": "inspect",
+          "stageName": "质量与处理规则",
+          "approvedAt": "2026-11-16T03:17:25.317Z",
+          "versions": {
+            "profile": 1,
+            "quality": 1
+          }
+        }
+      ]
+    }
+  },
+  "excerpt": {
+    "language": "zh-CN",
+    "artifact": "totals-v3",
+    "text": "运行时检查点记录显示，「质量与处理规则」已于2026-11-16T03:17:25.317Z批准，涵盖 profile-v1 与 quality-v1。质量报告中的「待确认」为提交时状态，本次按该已确认版本执行：\n1. 完全重复行保留首条：保留第3行 A03，剔除第9行 A03，不重复计数。\n2. A06 保留在订单数中，金额维持缺失，不填零，不参与总额、均值、中位数等金额统计。"
+  },
+  "expectedArithmetic": {
+    "rawRows": 9,
+    "uniqueOrders": 8,
+    "duplicateRows": 1,
+    "duplicateOrder": "A03",
+    "missingAmountOrders": [
+      "A06"
+    ],
+    "knownAmountCount": 7,
+    "knownTotal": 900,
+    "meanRounded": 128.57,
+    "median": 120,
+    "channels": {
+      "线上": {
+        "orders": 4,
+        "knownAmounts": 4,
+        "subtotal": 570,
+        "sharePercentRounded": 63.33
+      },
+      "门店": {
+        "orders": 4,
+        "knownAmounts": 3,
+        "subtotal": 330,
+        "sharePercentRounded": 36.67
+      }
+    }
+  },
+  "screenshots": {
+    "sameRun": false,
+    "source": "docs/media/capture-ui.cjs",
+    "mode": "deterministic local-demo with authored example chat",
+    "note": "The README overview, rework and handoff images share a separate five-task capture run. All displayed task results remain v1; the rework preview is not submitted."
+  },
+  "historicalScreenshot": {
+    "file": "docs/images/codex-order-rework.png",
+    "sourceFile": "私聊发送前.png",
+    "sourceSha256": "72c3eef2092f3bcc427dc4df279eaf6c81d9afa87273277288e726a7d0e4ff6a",
+    "outputSha256": "62aa6ec300321f53623627aa143872960be640b0184ae79721a5b95c1bd2c892",
+    "sourceSize": {
+      "width": 1440,
+      "height": 815
+    },
+    "crop": {
+      "x": 1032,
+      "y": 620,
+      "width": 408,
+      "height": 195
+    },
+    "phase": "Before confirming the private-chat change that created totals v2 and brief v2.",
+    "transform": "Pixel-exact rectangular crop. No resizing, compositing, retouching or generated content. Original draft scroll position retained."
+  }
+}

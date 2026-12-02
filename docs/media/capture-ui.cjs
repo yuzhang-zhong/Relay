@@ -8,6 +8,7 @@ const os = require('node:os');
 const path = require('node:path');
 const {spawn} = require('node:child_process');
 const {createServer} = require('../../server.cjs');
+const {orderReview} = require('./order-review-fixture.cjs');
 const pause = milliseconds => new Promise(resolve => setTimeout(resolve, milliseconds));
 
 async function waitFor(check, description) {
@@ -70,18 +71,16 @@ async function capture() {
     await send('Emulation.setEmulatedMedia', {features:[{name:'prefers-reduced-motion', value:'reduce'}]});
     await waitFor(() => run('typeof DJPlanner === "object" && typeof activeProject !== "undefined"'), 'application');
     await run('document.fonts.ready');
-    await run('(' + function initializeExample() {
-      const goal = '复盘十二月订单，核对重复记录并保留统计依据';
-      const inputs = [{id:'orders', name:'orders.csv', type:'text/csv', content:
-        'order_id,channel,amount,status\nA001,Web,128,paid\nA002,App,246,paid\nA002,App,246,paid\nA003,Web,89,paid\nA004,App,168,paid\nA005,Store,359,paid\nA006,Web,128,paid\nA007,App,78,refunded\nA008,Store,199,paid'}];
+    await run('(' + function initializeExample(fixture) {
+      const {goal, inputs} = fixture;
       const agents = DJPlanner.localRecommendation(goal, inputs);
-      const project = DJPlanner.makeProject({name:'十二月订单复盘', goal, inputs, agents,
+      const project = DJPlanner.makeProject({name:fixture.name, goal, inputs, agents,
         plan:DJPlanner.localPlan(goal, inputs, agents), source:'local-demo'});
       workspace.projects.push(project);
       switchProject(project.id);
       if (!document.querySelector('.app-frame').classList.contains('sidebar-collapsed')) document.getElementById('sidebar-toggle').click();
       document.getElementById('workflow-run').click();
-    }.toString() + ')()');
+    }.toString() + ')(' + JSON.stringify(orderReview) + ')');
     await waitFor(() => run('activeProject.workflow.mode === "waiting"'), 'approval checkpoint');
     await run('document.getElementById("attention-action").click()');
     await waitFor(() => run('Boolean(document.querySelector(".attention-review[open] .primary"))'), 'checkpoint confirmation');

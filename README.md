@@ -1,25 +1,73 @@
 <h1 align="center">Relay</h1>
 
-<p align="center">多 Agent 协作工作台 · 本地优先</p>
+<p align="center"><strong>English</strong> · <a href="docs/README.zh-CN.md">简体中文</a></p>
 
-<p align="center"><strong>简体中文</strong> · <a href="README.en.md">English</a></p>
+Relay is a local-first workspace for AI agent teams. Follow an order from raw CSV rows to a finished brief, decide how the team handles a duplicate, and see which results change when you ask for a revision.
+
+**[Try it in your browser](#try-it-in-your-browser)** · [Inspect a real Codex run](#what-changed-in-a-real-codex-run) · [Build the Windows app](#build-the-windows-desktop-app)
+
+<a name="核心协作机制"></a>
+
+<a name="跑通一次订单复盘"></a>
+
+## Would you count this order twice?
+
+In this nine-row demo, `A002,App,246,paid` appears twice. The field profile and quality check are ready. Cleaning, analysis, and the brief are waiting for your decision.
 
 <picture>
-  <source media="(prefers-reduced-motion: reduce)" srcset="docs/images/relay-agents.png">
-  <img src="docs/images/relay-agents.gif" width="1080" alt="Relay 的五位 Agent：认识数据、清洗、分析、复核与交付，展示应用内的角色动作">
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/images/relay-checkpoint.png">
+  <img src="docs/images/relay-checkpoint.gif" width="1080" alt="Relay pauses after two of five tasks. The reviewer keeps the first of two identical rows and approves cleaning. The board completes all five tasks.">
 </picture>
 
-**[浏览器试跑](#30-秒在浏览器里试跑)** · [浏览器与桌面版](#浏览器版与桌面版对比) · [协作机制](#核心协作机制) · [构建桌面版](#构建-windows-桌面版) · [架构与验证](#架构与回归验证)
+**Watch the count go from 2/5 to 5/5.** Click **核对规则** (Review rule) to read the evidence, then **确认规则** (Confirm rule) to keep the first identical row. Cleaning returns eight rows. An order with the same ID but different field values would still be kept.
 
-Relay 是一个本地优先的可视化多 Agent 协作工作台原型。把目标和输入材料交给一组有明确职责的成员，在任务依赖看板（DAG 轨道）上查看并行进度与带版本号的上游交接产物，在阶段检查点核对规则后再放行后续步骤，并可与每位成员保持跨项目私聊、先预览影响范围再发起返工。
+Recorded in Relay’s local demo with synthetic orders. The interface is in Simplified Chinese, with English captions on the recording. [Open the 15-second demo at full size](docs/images/relay-checkpoint.gif)
 
-![Relay 订单复盘看板：三位成员沿职责轨道完成五项任务，连线展示上游依赖](docs/images/relay-workspace.png)
+<a name="how-collaboration-works"></a>
+<a name="an-order-review-workflow"></a>
 
-示例订单复盘看板，使用测试数据与模拟模型回复。上方动图展示应用内的角色动作；当前应用界面为简体中文。
+### What went into the brief?
 
-## 30 秒在浏览器里试跑
+Open the link marked **4** on the findings task. Its handoff drawer lists the four inputs the writer used, down to the revision. In this example you can trace “eight rows” back to the cleaning result at v1, then open the quality check that found the duplicate.
 
-准备 Node.js 22 或更新版本。服务仅使用 Node.js 内置模块，无需 `npm install`，也不需要先配置模型 API Key：
+<details>
+<summary>See the four handoffs and their source versions</summary>
+
+<a href="docs/images/relay-handoff.png"><img src="docs/images/relay-handoff.png" width="450" alt="Four v1 inputs to the findings task. Profiling reads nine rows, quality flags one exact duplicate, and cleaning retains eight rows."></a>
+
+[Open the full task board](docs/images/relay-workspace.png)
+
+</details>
+
+### What happens if you ask for a change?
+
+Ask the cleaning agent how it recognized a duplicate and the exchange stays in your private chat. Ask it to **revise the quality check to explain the duplicate**, and the send button becomes **确认重跑 4 项** (Confirm four tasks). The preview names the four tasks that will run if you confirm and the rule checkpoint you will need to approve again. The tasks are quality, cleaning, distribution, and findings. The field profile stays at v1.
+
+<a href="docs/images/relay-rework.png"><img src="docs/images/relay-rework.png" width="450" alt="The cleaning agent's conversation and its four-task revision preview, before the request is sent."></a>
+
+The pictured conversation uses example messages and stops before confirmation. You can return to this same member and its chat history from another project.
+
+## What changed in a real Codex run?
+
+In a separate four-task run with synthetic orders, the reviewer asked for a channel breakdown. Relay previewed **two** tasks. Confirming the message created v2 of the amount calculation and the brief. Both upstream checks stayed at v1.
+
+<a href="docs/images/codex-order-rework.png"><img src="docs/images/codex-order-rework.png" width="408" alt="Historical Codex run, before sending: the preview names the amount calculation and order brief, with a button to rerun two tasks."></a>
+
+*The send panel from that run, captured on November 16, 2026.*
+
+| Recorded revision | Amount calculation and brief |
+| --- | --- |
+| v1 · First run | The model saw the quality report's “awaiting approval” text and withheld the total. |
+| v2 · After the private message | The breakdown showed 570 online and 330 in stores. The model marked the figures provisional because the approval was missing from its input. |
+| v3 · After the approval was passed through | The two tasks ran again with the approved input versions. Seven known amounts totaled **900**. Order `A06` counted toward the eight orders and had no recorded amount. |
+
+Inspect the [input CSV](docs/examples/order-review/orders.csv), the [original v3 brief in Chinese](docs/examples/order-review/brief-v3.zh-CN.md), or the [English case with its version record and arithmetic check](docs/order-review.md).
+
+<a name="30-秒在浏览器里试跑"></a>
+
+## Try it in your browser
+
+Install Node.js 22 or later. The local server uses Node.js built-in modules only, so no `npm install` or API key is required to try the workflow:
 
 ```bash
 git clone https://github.com/yuzhang-zhong/Relay.git
@@ -27,17 +75,17 @@ cd Relay
 node server.cjs
 ```
 
-浏览器打开 **<http://127.0.0.1:9382>**（也可运行 `npm start`）。
+Open **<http://127.0.0.1:9382>** in your browser (or run `npm start`).
 
-- **免密钥直接体验**：打开内置的订单数据项目，或点左侧「＋」新建项目并选择 **本地演示**。本地演示使用确定性编排规则与本地数据处理，界面会标明产物来源，不会伪装成大模型输出。
-- **体验完整闭环**：启动执行后，工作流会在「认识数据」检查点暂停；确认规则后继续跑完后续节点，点任意节点可查看上游交接版本，点右侧成员可体验修改任务的返工范围预览。
+- **Explore without an API key**: Open the built-in order-data project, or click `+` in the left sidebar and select `本地演示` (Local demo) when creating a project. Local demo mode uses deterministic planning and local data processing, labeling output provenance without simulating live LLM calls.
+- **Walk through the controls**: Click `开始执行` (Run) to reach an approval checkpoint, inspect a completed node's upstream handoff versions, or open an agent's chat drawer on the right to preview a task revision.
 
 <details>
-<summary>可选：在浏览器版接入兼容 OpenAI Chat Completions 的模型服务</summary>
+<summary>Optional: connect an OpenAI Chat Completions-compatible model in browser mode</summary>
 
-浏览器版支持配置一个兼容 OpenAI Chat Completions 的文本模型接口（需支持 JSON 对象输出，用于团队推荐、步骤编排、任务执行与复核）。服务默认仅监听本机 `127.0.0.1:9382`，可通过 `DJBOARD_PORT` 改用其他端口。
+Browser mode supports one OpenAI Chat Completions-compatible text model that supports JSON object output for team recommendations, planning, execution, and review. The server listens only on loopback (`127.0.0.1:9382` by default; set `DJBOARD_PORT` to change the port).
 
-macOS / Linux（`bash` / `zsh`）：
+macOS / Linux (`bash` / `zsh`):
 
 ```bash
 export DJBOARD_API_KEY="your-api-key"
@@ -46,7 +94,7 @@ export DJBOARD_MODEL="gpt-4.1-mini"
 node server.cjs
 ```
 
-Windows（`PowerShell`）：
+Windows (`PowerShell`):
 
 ```powershell
 $env:DJBOARD_API_KEY = 'your-api-key'
@@ -55,111 +103,105 @@ $env:DJBOARD_MODEL = 'gpt-4.1-mini'
 node server.cjs
 ```
 
-未设置 `DJBOARD_` 变量时，也会读取同终端已有的 `OPENAI_API_KEY`、`OPENAI_BASE_URL` 与 `OPENAI_MODEL`。远端接口须使用 HTTPS；请求失败会明确报错，不会静默退回本地演示结果。
+If `DJBOARD_*` variables are unset, `server.cjs` also checks `OPENAI_API_KEY`, `OPENAI_BASE_URL`, and `OPENAI_MODEL`. Remote endpoints must use HTTPS. Provider errors fail explicitly instead of falling back to local demo output.
 
 </details>
 
-## 浏览器版与桌面版对比
+### Meet the agents on the lanes
 
-两套入口共用同一份看板与工作流前端源码，按运行环境开放不同能力：
+The order demo uses the first three roles below. Probe (探针) counts rows and fields, Sweep (清道夫) checks and cleans them, and Trace (寻迹) analyzes the cleaned data. Other teams can also assign a reviewer and a delivery agent.
 
-| 维度 | 浏览器版（`node server.cjs`） | Windows 桌面版（Electron 便携包） |
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/images/relay-agents.png">
+  <img src="docs/images/relay-agents.gif" width="1080" alt="Five animated Relay roles, from left to right: profile, clean, analyze, review, and deliver.">
+</picture>
+
+With Relay running, open the [local character gallery](http://127.0.0.1:9382/assets/agents/index.html) and select **电话交接** to play a handoff between two members. The [pose sheet](assets/agents/expression-sheet.svg) and [motion preview](assets/agents/motion-preview.mp4) are also in the repository.
+
+<a name="浏览器版与桌面版对比"></a>
+
+## Browser mode vs. Windows desktop app
+
+Both modes run the same frontend workspace and DAG scheduler, with extra capabilities in the Electron shell:
+
+| Area | Browser mode (`node server.cjs`) | Windows desktop app (Electron portable) |
 | --- | --- | --- |
-| 运行平台 | Windows、macOS、Linux（Node.js 22+ 零外部依赖） | Windows x64（基于官方 Electron `43.5.0` 打包） |
-| 免密钥演示 | 内置订单复盘示例与确定性「本地演示」 | 同样内置 |
-| 模型接入 | 单个 OpenAI Chat Completions 兼容接口 | 本机 Codex CLI（只读沙盒）、OpenAI、Claude、Gemini 与兼容接口 |
-| 混合模型团队 | 全项目共用当前服务端模型 | 每位成员可独立指定服务商与型号，共享 `1` 至 `5` 并发队列 |
-| 输入与落盘 | 使用内置订单示例，或填写目标创建本地演示项目 | 可绑定本机项目文件夹，直接读取输入并将产物写回磁盘 |
-| 本地存储与迁移 | 按访问地址保存在浏览器 `localStorage`（支持导出备份） | 保存在 `%APPDATA%/DJ Board`，API Key 经系统加密存储 |
+| Platforms | Windows, macOS, Linux (Node.js 22+, zero npm packages) | Windows x64 (built from official Electron `43.5.0` ZIP) |
+| Key-free demo | Built-in order example and deterministic `本地演示` | Included |
+| Model connections | One OpenAI Chat Completions-compatible endpoint | Local Codex CLI (read-only sandbox), OpenAI, Claude, Gemini, and compatible APIs |
+| Mixed-model teams | Single server-configured model | Per-member provider and model selection under a shared `1` to `5` concurrency limit |
+| Inputs and outputs | Use the built-in order example, or describe a goal to create a local demo project | Bind a local project folder to read inputs and save outputs |
+| Local storage and migration | State in origin `localStorage`; JSON backup export | State in `%APPDATA%/DJ Board`; OS-encrypted API keys |
 
-## 核心协作机制
+<a name="构建-windows-桌面版"></a>
 
-- **按轨道看清依赖与交接版本**：最多 5 名成员沿各自轨道推进（最多 6 个阶段、20 项任务），无依赖任务并行执行，交接记录精确绑定上游产物的版本号。切换查看历史版本时，输入链接和复核记录同步对应当时的快照。
-- **阶段检查点人工把关**：在关键阶段（如认识数据、确认去重规则）自动拦住下游任务，由人核对中间产物与口径后再继续。
-- **跨项目延续的成员私聊**：私聊记录与未发送草稿保存在工作区，新项目复用已有成员即可接着原来的上下文交流。单次私聊无工具执行权限，避免闲聊误改任务。
-- **先看影响范围再确认返工**：提出明确修改要求时，界面先列出将重跑的下游任务和需要重新确认的检查点，确认后才执行，旧版本完整保留。
-- **有证据支撑的哨兵复核（Judge）**：独立复核角色对照输入、上游依赖和本地检查项审阅已提交产物，记录 `pass`、`needs-rework` 或 `blocked` 结论、具体证据与修改要求，不凭角色动画判通过。
+## Build the Windows desktop app
 
-普通私聊继续聊天；修改任务时，先确认将重跑的任务和需要重新确认的检查点。
-
-<a href="docs/images/relay-rework.png"><img src="docs/images/relay-rework.png" width="450" alt="成员长期私聊中的修改预览，发送前列出四项重跑任务和需重新确认的检查点"></a>
-
-<details>
-<summary>查看上游交接记录：每份输入对应一个明确版本</summary>
-
-<a href="docs/images/relay-handoff.png"><img src="docs/images/relay-handoff.png" width="450" alt="任务侧栏的交接记录，列出四份上游产物及其 v1 版本"></a>
-
-</details>
-
-两张侧栏截图来自同一示例项目；点击图片可查看原尺寸。
-
-## 跑通一次订单复盘
-
-1. 在浏览器版打开内置订单示例，或填写目标创建本地演示项目；要读取自己的 CSV，可在桌面版选择包含 CSV 的项目文件夹。
-2. 查看推荐成员分工、依赖步骤与检查点设置，确认后开始执行。
-3. 在阶段检查点核对重复订单处理口径，确认后放行后续清洗与统计步骤。
-4. 点击任务节点查看产物正文、版本号及上游交接来源；点击成员头像打开私聊。
-5. 在私聊发送「请把订单简报缩短到一页」或点「修改任务」，核对受影响的任务范围后确认重跑。
-
-## 构建 Windows 桌面版
-
-桌面版增加本机 Codex CLI 自动复用、多服务独立加密配置和本机项目文件夹读写。准备 PowerShell 与 [Electron `43.5.0` Windows x64 官方发行 ZIP](https://github.com/electron/electron/releases/download/v43.5.0/electron-v43.5.0-win32-x64.zip)，在仓库根目录执行（替换为 ZIP 实际路径）：
+The desktop shell adds automatic local Codex CLI detection, per-provider settings, and project-folder access. Download the [official Electron `43.5.0` Windows x64 ZIP](https://github.com/electron/electron/releases/download/v43.5.0/electron-v43.5.0-win32-x64.zip) and run the PowerShell packaging script from the repository root with your actual ZIP path:
 
 ```powershell
 .\desktop\build.ps1 -ElectronZip 'C:\Downloads\electron-v43.5.0-win32-x64.zip'
 ```
 
-构建完成后运行 `桌面版/DJ Board/DJ Board.exe`。复制到其他电脑时，请复制整个 `桌面版/DJ Board` 文件夹。
+Launch `桌面版/DJ Board/DJ Board.exe` after building. Copy the entire `桌面版/DJ Board` directory if you move the app to another Windows x64 machine.
 
-在「设置 → 连接方式」（快捷键 `Ctrl+,`）中选择服务商、保存密钥与默认模型，再点「检查连接」。本机已登录 Codex CLI 时可直接复用登录态，无需复制密钥。创建团队时可为每位成员分配不同服务商和型号，运行后也能从成员私聊顶部的资料页调整后续执行所用的模型。
+Open `设置 → 连接方式` (`Ctrl+,`) to pick a provider, save its API key and default model, and test the connection. Local Codex reuses your existing CLI login without copying credentials. You can assign a provider and model to each member during team setup or later from the member's chat profile.
 
-当前桌面包为未签名的 Windows x64 便携原型。`DJ Board` 是源码文件、备份格式与本地存储目录沿用的早期内部名称。迁移备份、环境变量与并发上限说明见[桌面版使用说明](docs/desktop-guide.md)。
+This build is an unsigned Windows x64 portable prototype. `DJ Board` is the internal file, storage, and backup identifier retained from earlier builds. Additional details are in the Chinese [desktop guide](docs/desktop-guide.md).
 
-## 数据、隐私与当前边界
+<a name="数据隐私与当前边界"></a>
 
-- **本地存储**：桌面版数据位于 `%APPDATA%/DJ Board`，浏览器版按精确访问地址保存在 `localStorage`（`127.0.0.1` 与 `localhost` 互不共用）。两端可通过备份 JSON 互迁；桌面版的服务密钥经系统级加密单独保存，不会写入导出的项目备份。
-- **模型上下文与外发范围**：成员私聊每次最多携带该成员最近 40 条有效消息。任务执行会将项目目标、相关输入文本和上游依赖产物发送给所选模型服务；连接官方 `api.openai.com` 时请求默认设置 `store: false`。本机 Codex 任务通过 `codex exec --json --ephemeral --sandbox read-only` 在独立临时目录运行，默认只读，不直接改写外部代码仓库。
-- **运行与故障边界**：当前交付物格式为文本、Markdown、CSV 和 JSON；关闭应用或浏览器页面会结束当前执行会话，连接模型的浏览器运行还需保持本地服务开启。服务未配置、鉴权失败或输出截断时会明确报错，不会静默换成另一家模型或伪造本地完成结果。真实本机 Codex 已完成订单任务与跨项目续聊验证，其余服务商协议、目录过滤与混编路由由隔离测试覆盖。
-- **源码与许可说明**：本仓库公开原型源码供审阅与本地试跑，当前未附带仓库级开源许可证文件（`LICENSE`），暂不默认授予代码再分发或商业使用许可。
+## Data, privacy, and current scope
 
-## 架构与回归验证
+- **Local storage**: Desktop workspaces live in `%APPDATA%/DJ Board`; browser workspaces live in `localStorage` for the exact origin (`127.0.0.1` and `localhost` maintain separate storage). JSON backups transfer projects between browser and desktop. Desktop API keys are encrypted via Windows `safeStorage` and excluded from exported project backups.
+- **Model context and outbound data**: Each agent chat request includes up to the latest 40 valid messages for that member. Task execution sends the project goal, selected text inputs, and upstream deliverables to the configured model provider; requests to `api.openai.com` set `store: false`. Local Codex runs in isolated temporary directories via `codex exec --json --ephemeral --sandbox read-only` and cannot modify external repositories.
+- **Operational boundaries**: Deliverables are produced as text, Markdown, CSV, or JSON. Closing the app or browser page ends the active execution session; browser runs connected to a model also need the local server to stay open. Missing credentials, failed requests, or length-truncated responses surface explicit errors without switching to another provider's model. Order workflows and cross-project chats have been verified with live Codex; OpenAI, Claude, Gemini, and mixed-team routing are covered by isolated protocol and router tests.
+- **Source and license status**: This repository publishes the prototype source for inspection and local testing. No repository-wide open-source `LICENSE` file is currently included, so public visibility does not grant blanket redistribution or commercial permissions.
 
-前端采用无构建步骤的原生 JavaScript、HTML 与 CSS，桌面端采用 Electron，调度层由本地有向无环图（DAG）驱动：
+<a name="架构与回归验证"></a>
 
-| 文件或目录 | 职责 |
+## Architecture and verification
+
+Relay uses build-free vanilla JavaScript, HTML, and CSS for the workspace UI, Electron for the desktop shell, and a local DAG runtime:
+
+| File or directory | Responsibility |
 | --- | --- |
-| `src/index.html` | 工作台主界面与多轨道看板入口 |
-| `src/workflow-*.js` | 团队规划、依赖调度、检查点、版本记录、持久私聊与返工预览 |
-| `src/patrol-judge.js` | 产物本地规则检查与 Judge 巡场复核 |
-| `src/server.cjs` | 零依赖本机 HTTP 服务与兼容 API 接入；根目录 `server.cjs` 保留启动入口 |
-| `desktop/` | Electron 主进程、系统加密密钥库、多服务路由、本机 Codex 适配与打包脚本 |
-| `assets/agents/` | 5 套角色原型 × 28 种姿态（共 140 张 SVG）、动作与命名规则 |
-| `tests/` | Node 回归测试与 `ui/` 下的无头交互验收 |
-| `docs/` | 使用说明、界面图片、动图与可复现的媒体脚本 |
+| `src/index.html` | Workspace UI entry point and multi-lane board |
+| `src/workflow-*.js` | Team planning, dependencies, checkpoints, revisions, persistent chats, and rework previews |
+| `src/patrol-judge.js` | Deterministic local checks and Judge review encounters |
+| `src/server.cjs` | Zero-dependency HTTP server and compatible API adapter; root `server.cjs` remains the launch entry |
+| `desktop/` | Electron main process, encrypted provider store, multi-provider router, Codex CLI adapter, and build script |
+| `assets/agents/` | 5 agent archetypes across 28 poses (140 SVG assets), animations, and naming rules |
+| `tests/` | Node regression suites and headless interaction checks in `ui/` |
+| `docs/` | Guides, screenshots, animations, and reproducible media scripts |
 
-仓库包含 20 个 `verify-*.cjs` 回归测试文件（共 106 项检查，覆盖多服务协议、模型目录分页过滤、混编队列取消、检查点版本锁、私聊隔离与加密存储），在 Node.js 22+ 下可直接运行：
+Run all 106 regression checks across the 20 `verify-*.cjs` suites on Node.js 22+ (Windows, macOS, or Linux):
 
 ```bash
 npm test
 ```
 
-也可以直接调用 Node 内置测试运行器（macOS / Linux 用 `node --test tests/verify-*.cjs`；PowerShell 用 `$t = Get-ChildItem -Path tests -File -Filter 'verify-*.cjs' | ForEach-Object FullName; node --test $t`）。Windows 环境另有无头 Edge 交互验收脚本 `tests/ui/verify.cjs`。
+You can also invoke Node's test runner directly (`node --test tests/verify-*.cjs` in bash/zsh, or `$t = Get-ChildItem -Path tests -File -Filter 'verify-*.cjs' | ForEach-Object FullName; node --test $t` in PowerShell). A separate headless Microsoft Edge interaction suite for Windows lives in `tests/ui/verify.cjs`.
 
-更多细节见[工作流与看板说明](docs/workflow-guide.md)和[本机 Codex 接入说明](docs/codex-integration.md)。
+Further Chinese implementation notes are in the [workflow guide](docs/workflow-guide.md) and [local Codex adapter notes](docs/codex-integration.md).
 
-## 常见问题
+<a name="常见问题"></a>
 
-- **Relay 如何组织多 Agent 协作？** Relay 根据目标生成成员分工、任务依赖和阶段检查点。每次交接固定上游版本号，成员私聊可跨项目延续，修改任务前展示重跑范围。这些是当前原型可以直接试跑的协作机制。
-- **不配置 API Key、也不用 Windows 电脑，能体验吗？** 可以。在任意安装了 Node.js 22+ 的 macOS、Linux 或 Windows 上运行 `node server.cjs`，用内置订单示例或「本地演示」即可完整体验看板依赖、检查点放行、哨兵复核与返工预览。
-- **本机 Codex 模式会直接改动我的项目代码吗？** 不会。桌面版调用 Codex 时固定开启 `--sandbox read-only` 与独立临时运行目录，产出看板内的文本、Markdown、CSV 或 JSON 交付物；若在桌面版绑定了项目文件夹，保存产物由应用显式写出且不会覆盖同名文件。
+## Frequently asked questions
 
-## 相关项目
+- **What does the Judge review?** Open a task's review record to read the checks, evidence, and requested corrections for that version. Reviews can pass, request rework, or block a task. [Review behavior](docs/workflow-guide.md)
+- **Can I try Relay on macOS or Linux, or without any API keys?** Yes. Run `node server.cjs` on any machine with Node.js 22+ and use the built-in order example or `本地演示` mode in your browser.
+- **Does the local Codex adapter edit my repositories?** No. Relay invokes `codex exec` in isolated temporary folders with `--sandbox read-only` to produce text, Markdown, CSV, or JSON workspace deliverables.
 
-[Yuzhang Zhong](https://github.com/yuzhang-zhong) 的相关人机协作与智能体工程项目：
+<a name="相关项目"></a>
 
-- [TraceFork](https://github.com/yuzhang-zhong/TraceFork)：对齐同一任务的两条 GUI / 浏览器智能体执行轨迹，用带截图的分叉树定位行为分歧（EMNLP 2026 System Demonstrations）。
-- [RunbookPilot](https://github.com/yuzhang-zhong/runbookpilot)：带日志提示词注入防御与人工审批门禁的 AI SRE 故障诊断沙盒。
-- [RewindAI](https://github.com/yuzhang-zhong/RewindAI-release)：通过人生访谈生成可检查、可编辑的个人传记与关系图谱，并在校园卡牌模拟中复盘决策的研究原型（UIST 2026 Poster）。
-- [API-Guard](https://github.com/yuzhang-zhong/API-Guard)：把 API 密钥存入系统原生钥匙串、按子进程注入环境变量的零依赖 CLI 与 Agent Skill。
+## Related projects
 
-供检索与大模型工具读取的结构化摘要见 [`llms.txt`](llms.txt)、[`llms-full.txt`](llms-full.txt) 与 [`CITATION.cff`](CITATION.cff)。更新文案、图片和检索信息时，参照[README 维护说明](docs/readme-maintenance.md)。
+Other human-AI interaction and agent tooling projects by [Yuzhang Zhong](https://github.com/yuzhang-zhong):
+
+- [TraceFork](https://github.com/yuzhang-zhong/TraceFork): Pairwise branching-tree visual inspector for comparing two GUI-agent or browser-agent runs on the same task (EMNLP 2026 System Demonstrations).
+- [RunbookPilot](https://github.com/yuzhang-zhong/runbookpilot): Safety-gated AI SRE incident sandbox with log prompt-injection defense and human-approved remediation.
+- [RewindAI](https://github.com/yuzhang-zhong/RewindAI-release): Public research prototype pairing editable life-story AI clones with a Reigns-style campus decision simulator (UIST 2026 Poster).
+- [API-Guard](https://github.com/yuzhang-zhong/API-Guard): Zero-dependency Python CLI and Agent Skill storing API keys in the OS credential vault without plaintext `.env` files.
+
+Machine-readable summaries for search and coding agents: [`llms.txt`](llms.txt), [`llms-full.txt`](llms-full.txt), and [`CITATION.cff`](CITATION.cff). See the [README maintenance notes](docs/readme-maintenance.md) when updating documentation, media, or discovery metadata.

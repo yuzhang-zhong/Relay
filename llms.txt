@@ -30,12 +30,13 @@ npm test
 
 ## Explicit Boundaries
 - **Public source prototype, no repository-wide license grant**: No `LICENSE` file is currently included; public visibility does not grant blanket redistribution or commercial rights.
-- **Interface language**: The application UI is currently in Simplified Chinese (`zh-CN`). Documentation is provided in Chinese (`README.md`) and English (`README.en.md`).
+- **Languages**: The repository homepage is in English (`README.md`). A full Simplified Chinese translation is available at `docs/README.zh-CN.md`. The application UI is currently in Simplified Chinese.
 - **Execution lifecycle & safety**: Tasks produce `markdown`, `text`, `csv`, or `json` deliverables (`1` to `5` agents, `1` to `6` stages, `1` to `20` tasks). Closing the app or browser page ends the current execution session; model-connected browser runs also require the local server. Provider failures surface explicit errors and never silently substitute fake local output or another provider's model. `DJ Board` is the internal storage/path identifier retained from earlier builds.
 - **File inputs**: Browser mode offers a built-in order example and goal-based local demo projects. Reading your own CSV or other local text inputs requires a bound project folder in the desktop app; the current browser UI does not upload files.
 
 ## Key Files
-- [README (简体中文)](https://github.com/yuzhang-zhong/Relay/blob/main/README.md) · [README (English)](https://github.com/yuzhang-zhong/Relay/blob/main/README.en.md)
+- [English README](https://github.com/yuzhang-zhong/Relay/blob/main/README.md) · [简体中文 README](https://github.com/yuzhang-zhong/Relay/blob/main/docs/README.zh-CN.md)
+- [Recorded Codex order review](https://github.com/yuzhang-zhong/Relay/blob/main/docs/order-review.md) with the synthetic input, two-task revision scope, approval bug and corrected result.
 - [Full Technical Dossier (`llms-full.txt`)](https://github.com/yuzhang-zhong/Relay/blob/main/llms-full.txt)
 - [Workflow & Board Guide](https://github.com/yuzhang-zhong/Relay/blob/main/docs/workflow-guide.md) · [Desktop Guide](https://github.com/yuzhang-zhong/Relay/blob/main/docs/desktop-guide.md) · [Local Codex Adapter](https://github.com/yuzhang-zhong/Relay/blob/main/docs/codex-integration.md)
 - [Task Runtime](https://github.com/yuzhang-zhong/Relay/blob/main/src/workflow-runtime.js) · [Persistent Agent Chat](https://github.com/yuzhang-zhong/Relay/blob/main/src/workflow-person-chat.js) · [Regression Tests](https://github.com/yuzhang-zhong/Relay/tree/main/tests)

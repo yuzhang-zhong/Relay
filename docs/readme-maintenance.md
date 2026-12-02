@@ -1,6 +1,6 @@
 # README、图片与检索信息维护
 
-Relay 的入口是[中文 README](../README.md)和[英文 README](../README.en.md)。先让读者知道项目能做什么、看到实际界面、跑通一个例子，再补充机制与实现。
+Relay 首页使用[英文 README](../README.md)，[简体中文全文](README.zh-CN.md)放在同一份文档目录里。两种语言都按同一条订单路径解释检查点、交接与返工。
 
 ## 文案和 SEO / GEO 同步
 
@@ -24,13 +24,16 @@ GEO 在这里指让搜索和生成式回答更容易准确理解、引用项目�
 - `images/relay-handoff.png`：上游交接与版本侧栏。
 - `images/relay-rework.png`：私聊中确认修改范围的侧栏。
 - `images/relay-agents.gif`：现有角色的循环动画；同名 PNG 用于减少动态效果的系统偏好。
+- `images/relay-checkpoint.gif` 和同名 PNG 使用与静态看板相同的九行合成订单。动图录下确认去重规则到完成的过程，并附有英文字幕。
+- `images/codex-order-rework.png` 是另一场历史 Codex 运行的发送前截图。其输入、产物和版本记录见[案例](order-review.md)。
 
-界面截图来自真实应用的确定性示例数据，不能标成真实模型执行结果。角色动画复用 `assets/agents/` 的原生素材。不要额外叠加营销边框或把实现中没有的界面画进截图。
+当前界面演示由确定性示例数据驱动。历史 Codex 截图沿用当次界面，并在图旁注明时间与版本。角色动画复用 `assets/agents/` 的原生素材。
 
 在仓库根目录执行（Windows、Node.js 22+、Microsoft Edge；动图还需要 FFmpeg）：
 
 ```powershell
 node docs/media/capture-ui.cjs
+node docs/media/capture-checkpoint.cjs
 node docs/media/capture-agents.cjs
 ```
 

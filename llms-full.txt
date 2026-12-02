@@ -3,7 +3,7 @@
 Repository: https://github.com/yuzhang-zhong/Relay
 Author: Yuzhang Zhong (https://github.com/yuzhang-zhong)
 Runtime: Node.js 22+ (zero npm runtime dependencies for browser mode; Electron 43.5.0 win32-x64 for portable Windows desktop shell)
-UI Language: Simplified Chinese (`zh-CN`) | Documentation: Simplified Chinese (`README.md`) & English (`README.en.md`)
+UI language: Simplified Chinese (`zh-CN`) | Documentation: English homepage (`README.md`) and full Simplified Chinese translation (`docs/README.zh-CN.md`)
 License Status: Public source prototype; no repository-wide `LICENSE` file is currently included.
 
 ## Overview
@@ -11,6 +11,8 @@ License Status: Public source prototype; no repository-wide `LICENSE` file is cu
 Relay is a local-first visual workspace prototype for coordinating a small team of AI agents on structured, inspectable projects. Relay turns a project goal and available inputs into a role-based team (`1` to `5` agents) executing across a stage-gated dependency graph (`1` to `6` stages, `1` to `20` tasks).
 
 Users watch progress on parallel agent lanes, inspect versioned upstream inputs on each task, pause at human approval checkpoints before downstream work proceeds, chat directly with individual agents across projects, and preview exact downstream rework impact before confirming any task revision.
+
+The [recorded Codex order review](https://github.com/yuzhang-zhong/Relay/blob/main/docs/order-review.md) includes a synthetic CSV and revisions from a four-task run. A private message reran the amount calculation and brief (v2). After a fix passed the dated checkpoint approval to the model, the two tasks were rerun as v3. Seven known amounts totaled 900 across eight orders. The homepage video illustrates the current UI on a separate five-task local demo.
 
 ## Browser Mode vs. Windows Desktop Mode
 
