@@ -122,7 +122,7 @@ Relay uses build-free vanilla JavaScript, HTML, and CSS for the workspace UI, El
 | `desktop/` | Electron main process, encrypted provider store, multi-provider router, Codex CLI adapter, and build script |
 | `Agent 素材/` | 5 agent archetypes across 28 poses (140 SVG assets) and naming rules |
 
-Run all 106 regression checks across the 15 `verify-*.cjs` suites on Node.js 22+ (Windows, macOS, or Linux):
+Run all 106 regression checks across the 20 `verify-*.cjs` suites on Node.js 22+ (Windows, macOS, or Linux):
 
 ```bash
 npm test
