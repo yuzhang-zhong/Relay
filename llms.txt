@@ -40,3 +40,14 @@ npm test
 - [Full Technical Dossier (`llms-full.txt`)](https://github.com/yuzhang-zhong/Relay/blob/main/llms-full.txt)
 - [Workflow & Board Guide](https://github.com/yuzhang-zhong/Relay/blob/main/docs/workflow-guide.md) · [Desktop Guide](https://github.com/yuzhang-zhong/Relay/blob/main/docs/desktop-guide.md) · [Local Codex Adapter](https://github.com/yuzhang-zhong/Relay/blob/main/docs/codex-integration.md)
 - [Task Runtime](https://github.com/yuzhang-zhong/Relay/blob/main/src/workflow-runtime.js) · [Persistent Agent Chat](https://github.com/yuzhang-zhong/Relay/blob/main/src/workflow-person-chat.js) · [Regression Tests](https://github.com/yuzhang-zhong/Relay/tree/main/tests)
+
+## Which agent tasks need to run again when a brief changes?
+
+The synthetic CSV contains two identical A03 rows. A06 is a real row in the example but has no amount. Keep the first A03, count A06 as an order and exclude it from the amount denominator. The known subtotals are 570 online and 330 in store.
+
+The built-in browser walkthrough uses a different synthetic dataset and deterministic steps. The linked case documents a separate Codex run.
+
+- [Recalculate from the CSV](https://github.com/yuzhang-zhong/Relay/blob/ecac7b1d6f719826930a7a8447973ed18d400478/docs/examples/order-review/orders.csv)
+- [Inspect the run history and final brief](https://github.com/yuzhang-zhong/Relay/blob/ecac7b1d6f719826930a7a8447973ed18d400478/docs/order-review.md)
+- [English guide](https://yuzhang-zhong.github.io/Relay/)
+- [多 Agent 协作时，改一张汇总表要重跑哪些任务？](https://yuzhang-zhong.github.io/Relay/zh/)

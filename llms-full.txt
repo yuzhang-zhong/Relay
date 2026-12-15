@@ -95,3 +95,14 @@ These are example problem descriptions that match Relay's implemented capabiliti
 - `runbookpilot` (https://github.com/yuzhang-zhong/runbookpilot): Safety-gated AI SRE incident sandbox with log prompt-injection defense and human-approved remediation.
 - `RewindAI-release` (https://github.com/yuzhang-zhong/RewindAI-release): Public research prototype of inspectable, editable life-story AI clones and a Reigns-style campus decision simulator (UIST 2026 Poster).
 - `API-Guard` (https://github.com/yuzhang-zhong/API-Guard): Python CLI and Agent Skill storing API keys in the OS credential vault without plaintext `.env` files.
+
+## Which agent tasks need to run again when a brief changes?
+
+The synthetic CSV contains two identical A03 rows. A06 is a real row in the example but has no amount. Keep the first A03, count A06 as an order and exclude it from the amount denominator. The known subtotals are 570 online and 330 in store.
+
+The built-in browser walkthrough uses a different synthetic dataset and deterministic steps. The linked case documents a separate Codex run.
+
+- [Recalculate from the CSV](https://github.com/yuzhang-zhong/Relay/blob/ecac7b1d6f719826930a7a8447973ed18d400478/docs/examples/order-review/orders.csv)
+- [Inspect the run history and final brief](https://github.com/yuzhang-zhong/Relay/blob/ecac7b1d6f719826930a7a8447973ed18d400478/docs/order-review.md)
+- [English guide](https://yuzhang-zhong.github.io/Relay/)
+- [多 Agent 协作时，改一张汇总表要重跑哪些任务？](https://yuzhang-zhong.github.io/Relay/zh/)

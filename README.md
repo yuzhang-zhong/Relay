@@ -6,6 +6,8 @@ Relay is a local-first workspace for AI agent teams. Follow an order from raw CS
 
 **[Try it in your browser](#try-it-in-your-browser)** · [Inspect a real Codex run](#what-changed-in-a-real-codex-run) · [Build the Windows app](#build-the-windows-desktop-app)
 
+[Which agent tasks need to run again when a brief changes?](https://yuzhang-zhong.github.io/Relay/) Check the nine-row CSV and trace the two tasks that changed.
+
 <a name="核心协作机制"></a>
 
 <a name="跑通一次订单复盘"></a>
