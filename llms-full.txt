@@ -75,7 +75,7 @@ The [recorded Codex order review](https://github.com/yuzhang-zhong/Relay/blob/ma
 # Start browser workspace on http://127.0.0.1:9382 (Node.js 22+, zero npm install)
 npm start
 
-# Run all 106 Node.js regression checks across 20 verify-*.cjs suites (Windows, macOS, Linux)
+# Run all 106 Node.js regression checks across 20 tests/verify-*.cjs suites (Windows, macOS, Linux)
 npm test
 ```
 

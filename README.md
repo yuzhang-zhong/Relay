@@ -2,7 +2,7 @@
 
 <p align="center"><strong>English</strong> · <a href="docs/README.zh-CN.md">简体中文</a></p>
 
-Relay is a local-first workspace for AI agent teams. Follow an order from raw CSV rows to a finished brief, decide how the team handles a duplicate, and see which results change when you ask for a revision.
+Relay is a local-first visual multi-agent workspace with human approval checkpoints, versioned handoffs, and a rework impact preview across multi-agent DAG lanes. Follow an order from raw CSV rows to a finished brief in your browser with zero setup, or run mixed-provider teams across local Codex CLI, OpenAI, Claude, and Gemini in the portable Windows Electron desktop app.
 
 **[Try it in your browser](#try-it-in-your-browser)** · [Inspect a real Codex run](#what-changed-in-a-real-codex-run) · [Build the Windows app](#build-the-windows-desktop-app)
 
@@ -45,7 +45,7 @@ Open the link marked **4** on the findings task. Its handoff drawer lists the fo
 
 ### What happens if you ask for a change?
 
-Ask the cleaning agent how it recognized a duplicate and the exchange stays in your private chat. Ask it to **revise the quality check to explain the duplicate**, and the send button becomes **确认重跑 4 项** (Confirm four tasks). The preview names the four tasks that will run if you confirm and the rule checkpoint you will need to approve again. The tasks are quality, cleaning, distribution, and findings. The field profile stays at v1.
+Ask the cleaning agent how it recognized a duplicate and the exchange stays in your private chat. Ask it to **revise the quality check to explain the duplicate**, and the send button becomes **确认重跑 4 项** (Confirm four tasks). The rework impact preview names the four tasks that will run if you confirm and the rule checkpoint you will need to approve again. The tasks are quality, cleaning, distribution, and findings. The field profile stays at v1.
 
 <a href="docs/images/relay-rework.png"><img src="docs/images/relay-rework.png" width="203" alt="The cleaning agent's conversation and its four-task revision preview, before the request is sent."></a>
 
@@ -179,7 +179,7 @@ Relay uses build-free vanilla JavaScript, HTML, and CSS for the workspace UI, El
 | `tests/` | Node regression suites and headless interaction checks in `ui/` |
 | `docs/` | Guides, screenshots, animations, and reproducible media scripts |
 
-Run all 106 regression checks across the 20 `verify-*.cjs` suites on Node.js 22+ (Windows, macOS, or Linux):
+Run all 106 regression checks across the 20 `tests/verify-*.cjs` suites on Node.js 22+ (Windows, macOS, or Linux):
 
 ```bash
 npm test
@@ -196,6 +196,19 @@ Further Chinese implementation notes are in the [workflow guide](docs/workflow-g
 - **What does the Judge review?** Open a task's review record to read the checks, evidence, and requested corrections for that version. Reviews can pass, request rework, or block a task. [Review behavior](docs/workflow-guide.md)
 - **Can I try Relay on macOS or Linux, or without any API keys?** Yes. Run `node server.cjs` on any machine with Node.js 22+ and use the built-in order example or `本地演示` mode in your browser.
 - **Does the local Codex adapter edit my repositories?** No. Relay invokes `codex exec` in isolated temporary folders with `--sandbox read-only` to produce text, Markdown, CSV, or JSON workspace deliverables.
+
+<details>
+<summary>中文速览与常见场景 · Chinese overview</summary>
+
+Relay 是一个本地优先的可视化多 Agent 协作工作台与多智能体看板原型（同时支持跨平台零依赖浏览器试跑与 Electron 便携桌面端）。
+
+- **阶段检查点与上游版本交接**：在多 Agent 任务看板（multi-agent DAG lanes）上按职责分工推进，关键阶段停在人工检查点（approval checkpoints）核对规则，每份产物锁定所消费的上游交接版本（versioned handoffs）。
+- **跨项目私聊与返工预览**：右侧成员目录支持跨项目私聊，日常问答不会暗改文件；发起任务修改前先展示返工预览（rework impact preview），列出将重跑的下游节点与需重新确认的检查点。
+- **本机 Codex、Claude、Gemini 混编**：Windows Electron 桌面版支持在同一块多 Agent 任务看板里将本机 Codex CLI（只读沙盒）、OpenAI、Claude 与 Gemini 混编到不同成员轨道。
+
+完整安装、架构与边界说明见 [简体中文文档 (`docs/README.zh-CN.md`)](docs/README.zh-CN.md)。
+
+</details>
 
 <a name="相关项目"></a>
 
