@@ -6,7 +6,7 @@ Relay is a local-first visual multi-agent workspace with human approval checkpoi
 
 **[Try it in your browser](#try-it-in-your-browser)** · [Inspect a real Codex run](#what-changed-in-a-real-codex-run) · [Build the Windows app](#build-the-windows-desktop-app)
 
-[Which agent tasks need to run again when a brief changes?](https://yuzhang-zhong.github.io/Relay/) Check the nine-row CSV and trace the two tasks that changed.
+[Replay the order review](https://yuzhang-zhong.github.io/Relay/#exhibit) · [Run the free local demo](https://yuzhang-zhong.github.io/Relay/#start)
 
 [Which tasks should rerun when a report needs a channel breakdown?](https://yuzhang-zhong.github.io/Relay/#downstream) In Relay’s order review, profile and quality stayed at version 1. Only totals and the brief advanced to versions 2 and 3. Follow the input versions in the run record. A change to the calculation affects its summary, while a change to the approved cleaning rule would require checking the inputs again.
 
