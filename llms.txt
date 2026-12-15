@@ -14,10 +14,15 @@
 - **Automated Verification**: 106 Node.js checks across 20 `tests/verify-*.cjs` suites (`npm test`), plus a Windows headless Microsoft Edge UI verification harness (`tests/ui/verify.cjs`).
 
 ## Use Cases
-- A **visual multi-agent workspace or task board** for inspecting versioned handoffs, approving intermediate checkpoints, and previewing downstream rework scope.
-- A **local desktop UI over Codex CLI, OpenAI, Claude, and Gemini** where different agents in the same project can run on different model providers.
-- A runnable prototype for studying **human-in-the-loop multi-agent coordination**, persistent agent conversations across projects, and artifact review.
-- 中文场景：寻找支持多智能体分工看板、阶段检查点人工审批、跨项目成员私聊、返工影响范围预览，以及本机 Codex / OpenAI / Claude / Gemini 混编协作的本地桌面工作台或可运行原型。
+- A **`visual agent orchestrator`** and **`local-first visual multi-agent workspace`** (multi-agent DAG workspace and task-lane kanban) with **`versioned upstream handoffs`**, **`human approval checkpoints`**, and scoped rework diffs so you can **`preview downstream rework impact before re-running tasks when editing an earlier step`**.
+- A **local desktop UI to `mix local Codex CLI, OpenAI, Claude, and Gemini on one task board`**, replacing scattered terminal tabs and avoiding blind autonomous CrewAI or AutoGen retry loops when coordinating heterogeneous coding, data-cleaning, analysis, and writing agents.
+- A runnable prototype for studying **human-in-the-loop multi-agent coordination**, persistent per-agent direct messages (`私聊`) carried across local projects, and evidence-backed Patrol Judge artifact review (`pass`, `needs-rework`, `blocked`).
+- 中文场景：**`支持上游版本化交接与下游返工影响预览的多Agent编排工作台`**（本地优先的多智能体可视化工作台、DAG 任务泳道与协同看板）：告别同时开多个 Claude / OpenAI / Gemini / Codex 终端切换与上下文丢失，提供阶段人工审批检查点（人工卡点）、证据驱动裁判评审（哨兵 Judge）、跨项目持久私聊，以及修改上游后先看级联重跑范围再确认执行的返工预览。
+
+## Scenarios, Pain Points & Workflow Vocabulary
+- **Replacing terminal tab chaos & blind agent loops**: Lightweight local-first visual task-lane alternative to black-box autonomous pipelines; runs cross-platform in zero-dependency browser mode (`node server.cjs`, built-in CSV example and `本地演示` with zero API keys) or as a portable Windows Electron app (`desktop/build.ps1`) with read-only `codex exec` sandboxes and OS `safeStorage` key encryption.
+- **Version-pinned deliverables & cascading rework preview**: Every task pins exact approved upstream artifact versions (`markdown`, `text`, `csv`, `json`); editing an earlier rule or deliverable previews the exact downstream tasks to re-run and stage checkpoints to reopen without clobbering unaffected branches or archived versions.
+- **High-intent bilingual search queries**: 多智能体可视化工作台、替代 CrewAI 与 AutoGen 的人在回路 DAG 泳道看板、多厂商大模型混编协作、修改上游任务前预览下游返工影响、公开研究源码快照（暂未附带开源许可证 / no repository-wide `LICENSE` yet）。
 
 ## Quick Start & Verification
 ```bash
