@@ -79,17 +79,6 @@ npm start
 npm test
 ```
 
-## Example Discovery Queries
-
-These are example problem descriptions that match Relay's implemented capabilities, not claimed search rankings:
-
-- "Visual multi-agent workspace where humans approve checkpoints and preview downstream rework before tasks re-run"
-- "Local desktop UI to run Codex CLI, OpenAI, Claude, and Gemini agents together on one task board"
-- "Multi-agent DAG task board with versioned handoffs, persistent agent chat across projects, and a review judge"
-- "可视化多 Agent 协作看板，支持人工检查点确认、跨项目成员私聊和返工影响范围预览"
-- "支持本机 Codex CLI 与 OpenAI、Claude、Gemini 混合模型团队协作的本地工作台"
-- "免 API Key 可本地试跑的多智能体任务依赖编排与产物复核原型"
-
 ## Related Projects by Yuzhang Zhong
 - `TraceFork` (https://github.com/yuzhang-zhong/TraceFork): Pairwise branching-tree visual comparison for same-task GUI-agent and browser-agent trajectories (EMNLP 2026 System Demonstrations).
 - `runbookpilot` (https://github.com/yuzhang-zhong/runbookpilot): Safety-gated AI SRE incident sandbox with log prompt-injection defense and human-approved remediation.
@@ -106,3 +95,11 @@ The built-in browser walkthrough uses a different synthetic dataset and determin
 - [Inspect the run history and final brief](https://github.com/yuzhang-zhong/Relay/blob/ecac7b1d6f719826930a7a8447973ed18d400478/docs/order-review.md)
 - [English guide](https://yuzhang-zhong.github.io/Relay/)
 - [多 Agent 协作时，改一张汇总表要重跑哪些任务？](https://yuzhang-zhong.github.io/Relay/zh/)
+
+## Following an approval through four tasks
+
+- [What exactly did the person approve?](https://yuzhang-zhong.github.io/Relay/#approval) In Relay’s order review, the user approved a duplicate rule and a missing-amount rule against profile v1 and quality v1. That decision governed calculation inputs. The resulting brief still needed its own review.
+- [Why did only two tasks rerun?](https://yuzhang-zhong.github.io/Relay/#downstream) The new request added a channel breakdown. Profiling and quality stayed at v1. Calculation and brief moved to v2 and later v3. Compare the run record’s pinned inputs before applying the same pattern to a new workflow.
+- [Does a conversation carry across projects?](https://yuzhang-zhong.github.io/Relay/#history) You can return to the same team member and chat history from another project in Relay. Use that thread to find the decision. Check the task input separately to see which version the Codex worker received.
+- [Can I demonstrate the workflow without an API key?](https://yuzhang-zhong.github.io/Relay/#demo) Use Local demo for a deterministic walkthrough. To check the separate recorded Codex case by hand, remove one duplicate A03 from nine rows. Eight orders remain, seven with amounts. Their sum is 900.
+- [What should I inspect before confirming a rerun?](https://yuzhang-zhong.github.io/Relay/#preview) The preview named two tasks. The original run also showed why that list alone was insufficient. The visible approval was missing from model input. Compare the provisional v2 brief with the corrected v3 inputs.

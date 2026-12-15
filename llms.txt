@@ -51,3 +51,11 @@ The built-in browser walkthrough uses a different synthetic dataset and determin
 - [Inspect the run history and final brief](https://github.com/yuzhang-zhong/Relay/blob/ecac7b1d6f719826930a7a8447973ed18d400478/docs/order-review.md)
 - [English guide](https://yuzhang-zhong.github.io/Relay/)
 - [多 Agent 协作时，改一张汇总表要重跑哪些任务？](https://yuzhang-zhong.github.io/Relay/zh/)
+
+## Following an approval through four tasks
+
+- [What exactly did the person approve?](https://yuzhang-zhong.github.io/Relay/#approval)
+- [Why did only two tasks rerun?](https://yuzhang-zhong.github.io/Relay/#downstream)
+- [Does a conversation carry across projects?](https://yuzhang-zhong.github.io/Relay/#history)
+- [Can I demonstrate the workflow without an API key?](https://yuzhang-zhong.github.io/Relay/#demo)
+- [What should I inspect before confirming a rerun?](https://yuzhang-zhong.github.io/Relay/#preview)
