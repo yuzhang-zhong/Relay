@@ -18,11 +18,11 @@ The built-in browser walkthrough uses a different synthetic dataset and determin
 
 ## Following an approval through four tasks
 
-- [What exactly did the person approve?](https://yuzhang-zhong.github.io/Relay/#approval)
-- [Which tasks should rerun when a report needs a channel breakdown?](https://yuzhang-zhong.github.io/Relay/#downstream)
-- [Does a conversation carry across projects?](https://yuzhang-zhong.github.io/Relay/#history)
-- [Can I demonstrate the workflow without an API key?](https://yuzhang-zhong.github.io/Relay/#demo)
-- [What should I inspect before confirming a rerun?](https://yuzhang-zhong.github.io/Relay/#preview)
+- [How should a team review duplicates and blank amounts?](https://yuzhang-zhong.github.io/Relay/#approval)
+- [Which tasks need another run when a report changes?](https://yuzhang-zhong.github.io/Relay/#downstream)
+- [Where can I inspect the effect of a real change request?](https://yuzhang-zhong.github.io/Relay/#history)
+- [Can I show an agent team working without API keys?](https://yuzhang-zhong.github.io/Relay/#demo)
+- [Why did a report miss an approval visible on screen?](https://yuzhang-zhong.github.io/Relay/#preview)
 
 ## Interactive example
 
