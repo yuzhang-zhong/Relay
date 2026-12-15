@@ -198,35 +198,32 @@ Further Chinese implementation notes are in the [workflow guide](docs/workflow-g
 - **Does the local Codex adapter edit my repositories?** No. Relay invokes `codex exec` in isolated temporary folders with `--sandbox read-only` to produce text, Markdown, CSV, or JSON workspace deliverables.
 
 <details>
-<summary>中文速览与常见场景问答 · Multi-agent orchestrator, DAG kanban & checkpoint guide</summary>
+<summary>多智能体可视化工作台 · Multi-agent DAG workspace & task lanes guide</summary>
 
-Relay 是一个本地优先的可视化多智能体工作台（本地可视化工作台、本地多智能体编排项目与多模型智能体协作看板），既支持零外部依赖、零依赖Node浏览器运行（`node server.cjs` 浏览器模式），又有Windows桌面端（便携式 Windows Electron 桌面应用与桌面软件），适合个人开发者本地运行与本地部署，将复杂研发流程与数据分析任务拆成可追溯的 DAG 任务泳道与任务依赖图谱（任务依赖图）。
+### 多智能体可视化工作台：本地优先协同看板与人工审批检查点
 
-### 核心协作场景（中文速览）
+Relay 是一套本地优先的可视化多智能体工作台与 **多智能体可视化工作台**（本地可视化工作台、统一工作台、本地多智能体编排项目与多模型智能体协作看板），既支持零外部依赖、零依赖Node浏览器运行（`node server.cjs` 零依赖浏览器模式），又有Windows桌面端（便携 Windows 桌面应用与桌面软件），适合个人开发者本地运行与本地部署，将复杂研发流程拆成可追溯的 DAG 任务泳道与任务依赖图谱（任务依赖图）。
 
-- **告别多终端切换与上下文丢失**：平时同时开Claude、OpenAI和Gemini好几个终端太乱，有统一的本地可视化工作台吗？这套统一工作台与本地多智能体协作界面正是为解决终端多开和上下文丢失痛点而设计。在桌面端中，开发者能用DAG泳道编排Codex、Claude和Gemini，同时接入本地 Codex CLI（只读沙盒）与多厂商大模型混编，本地编排多个 AI 编程助手开展分工协作与协同开发，本地混用不同多模型角色，把多智能体协作做成泳道看板（协同看板）。
-- **人工审批卡点与带证据的裁判评审**：相比全黑盒自动跑那种容易陷入盲目死循环或失控的多Agent流水线，Relay 比CrewAI更轻量、更可控，强调人在回路审批和DAG任务依赖，用结构化阶段门控替代不可见自动循环。这款可追溯上游输入输出版本号且支持裁判复核的多Agent桌面软件自带证据驱动裁判评审（评审裁判），提供带版本化上游交接和证据驱动裁判评审流程，通过人工审批、人工审批卡点、人工卡点、人工介入与审批门控落实每步人工验收，让每一步交接都能查版本号和评审依据；每份交付验收均锁定上游版本化交接（管理上下文交接版本），避免上游产物在传递中引发幻觉传递。
-- **上游修改与下游返工影响预览**：每次改上游任务都怕把下游成果全搞乱时，这款多智能体工具支持重跑前能预览下游返工影响（下游返工影响预览）。修改上游任务后，系统先自动评估下游返工范围与级联重跑节点，等人工确认后再决定是否重跑任务，让重跑任务前先看清影响并与版本管理联动。
-- **跨项目持久私聊与工作区交接**：工作区保留每个智能体的独立对话历史，配备持久化单智能体私聊窗口，让你在不同项目里和同一个智能体的私聊记录持久保存下来，同时还能与任务看板联动做任务交接。
+- **告别多终端切换与多模型混用统一工作台**：平时同时开Claude、OpenAI和Gemini好几个终端太乱，有统一的本地可视化工作台吗？这款本地优先统一工作台、协同看板与本地多智能体协作界面专门解决终端多开和上下文丢失。桌面端支持零依赖浏览器预览之外的多厂商大模型混编、本地混用多模型角色：能用DAG泳道编排Codex、Claude和Gemini，同时接入只读沙盒 Codex CLI，本地编排多个编程助手开展分工协作与协同开发，把多智能体协作做成泳道看板与协同看板。
+- **人工审批检查点、上游交接版本管理与评审裁判**：相比全黑盒自动跑那种容易陷入盲目死循环或失控的多Agent流水线，Relay 是替代 CrewAI 与 AutoGen 的本地优先可视化多智能体方案，比CrewAI更轻量、更可控，通过检查点强调人在回路审批和DAG任务依赖，防止多Agent乱跑。这款可追溯上游输入输出版本号且支持裁判复核的多Agent桌面软件自带证据驱动裁判评审（评审裁判与证据评审），提供带版本化上游交接和证据驱动裁判评审流程，通过人工审批、人工审批卡点、审批检查点、人工卡点、人工介入与审批门控落实每步人工验收，让每一步交接都能查版本号和评审依据；交付验收绑定上游交接与版本管理（管理上下文交接版本与上游版本化交接），避免上游产物引发幻觉传递。
+- **上游修改、下游返工影响预览与跨项目持久私聊**：每次改上游任务都怕把下游成果全搞乱时，这款多智能体工具支持重跑前能预览下游返工影响（下游返工影响预览）：修改上游交接后自动评估下游返工范围与级联重跑检查点，人工确认后再决定是否重跑任务，与版本管理联动。同时内置跨项目持久私聊（跨项目持久化单智能体私聊窗口），保留每个智能体的跨项目持久私聊独立对话历史，让你在不同项目里和同一个智能体的私聊记录持久保存下来，同时还能与任务看板及协同看板联动做任务交接。
 
-### 常见场景问答（中文 Q&A）
+### 零依赖协同看板常见问答（跨项目检查点与源码边界）
 
 - **我想给多Agent流程加人工审批检查点，防止它们一路跑偏，系统如何把关？**
-  每条任务泳道在关键节点均可配置审批检查点与证据评审，先由内置裁判核对规则与证据，再停在人工确认环节，未获批准前不会向下游放行产物。
+  在 **多智能体可视化工作台** 中，这款 GitHub 项目 gives a visual task board for multi-agent workflows：每条泳道在关键节点均可配置检查点、证据评审与评审裁判，先核对证据再停在人工确认环节，防止未获批产物放行。
 - **如果我想让多个不同厂商的模型各司其职并在关键节点让我点确认，该用哪款开源桌面工作台？Relay 属于开源工具吗？**
-  许多开发者在寻找开源多智能体工作区、开源工具或开源桌面工作台来实现多模型分工与浏览器模式兼桌面端协同；需要明确说明的是，Relay 当前属于**公开研究源码快照，暂未附带开源许可证**（public source prototype, not an open-source licensed package），仓库尚未提供全仓开源 `LICENSE` 文件，源码公开仅供本地审阅与测试，不授予开源再分发或商业使用许可。
+  许多开发者检索带版本化上游交接和证据驱动裁判评审的开源多智能体工作区（而非全黑盒自动跑那种）、开源工具或开源桌面工作台来实现零依赖浏览器模式兼桌面端协同；请注意：Relay 属于**公开研究源码快照，暂未附带开源许可证**（public source prototype, not an open-source licensed package），未含全仓 `LICENSE`，仅供本地审阅与测试。
 
-### Multi-agent orchestrator scenarios and Q&A (English)
+### Multi-agent DAG workspace & local-first visual multi-agent task lanes
 
-Relay is a local-first visual agent orchestrator, local agent kanban, and multi-agent workbench built for developers tired of juggling multiple terminal tabs or five CLI terminals and debugging blind autonomous loops. As a lightweight, human-in-the-loop alternative to black-box Python agent orchestrators such as CrewAI or AutoGen, Relay focuses on structured DAG pipelines, human approval gates between agent steps, versioned upstream handoff artifacts, and evidence-backed Judge review.
+Relay is a **multi-agent DAG workspace**, local agent kanban, and lightweight workbench replacing terminal tabs with **local-first visual multi-agent task lanes** for developers tired of juggling multiple terminal tabs or terminals and debugging blind loops. As a lightweight alternative to black-box Python agent orchestrators such as CrewAI or AutoGen, it focuses on human-in-the-loop workflows (`local-first multi-agent workspace: DAG task lanes, approval checkpoints`), versioned handoff artifacts, and evidence-backed Judge review instead of blind autonomous pipelines.
 
-- **Replacing terminal tabs and orchestrating heterogeneous agents locally**: Browser mode gives you a zero-dependency Node.js web UI (`node server.cjs`) for deterministic local demo workflows or one compatible endpoint, while the portable Windows Electron desktop workbench supports coordinating and mixing local Codex CLI (read-only sandbox), OpenAI, Claude, and Gemini locally so specialized agents coordinate software engineering, data analysis, and writing pipelines across lanes where you can compare outputs side by side.
-- **Evidence-backed Judge verification and human sign-off gates**: Every pipeline node tracks structured versioning and an audit trail of upstream handoffs. Reviewing agent deliverables through Judge verification and human approval gates stops blind agent loops before errors propagate downstream.
-- **Previewing cascading downstream rework without breaking pipelines**: After editing an upstream task, Relay generates a deterministic rework impact preview showing exactly which cascading downstream steps and approval checkpoints require rerunning, letting you rerun a single branch without breaking unaffected pipeline artifacts.
-- **Persistent per-agent chats across multiple local workspaces**: Direct chats preserve per-agent conversation history across multiple local project workspaces so you can manage context and handoff revisions cleanly.
-- **Is Relay an open-source or self-hosted multi-agent workbench?** Relay runs locally on your own machine (`127.0.0.1` loopback web server or portable Windows desktop app), and its source is published as a **public source prototype, not an open-source licensed package**. Because no repository-wide open-source `LICENSE` file is included yet, public visibility supports code inspection and local testing rather than open-source redistribution.
+- **Replacing terminal tabs and orchestrating heterogeneous coding agents in lanes**: Browser mode gives you a zero-dependency web UI (`node server.cjs`), while the Windows desktop orchestrator supports coordinating and mixing heterogeneous coding agents (Codex CLI, OpenAI, Claude, Gemini) locally across **local-first visual multi-agent task lanes** instead of terminal tabs, so specialized agents coordinate software engineering, analysis, and writing pipelines where you compare CrewAI or AutoGen alternatives side by side (`local-first multi-agent workspace: DAG task lanes, approval checkpoints`).
+- **Judge verification, cascading rework preview, and persistent chats**: Inside the **multi-agent DAG workspace**, every pipeline step tracks structured versioning and an audit trail; reviewing deliverables through Judge checks and human gates (`local-first multi-agent workspace: DAG task lanes, approval checkpoints`) stops errors before breaking downstream artifacts. Editing an upstream step generates a rework preview showing exactly which cascading steps and checkpoints require rerunning without breaking unaffected branches, while persistent chats preserve per-agent history across local workspaces to manage handoffs.
+- **Is this workbench open-source or self-hosted?** Relay runs as a self-hosted local workbench (`127.0.0.1` or portable Windows app) with **local-first visual multi-agent task lanes**, published as a **public source prototype, not an open-source licensed package** (no repository-wide `LICENSE` yet; public source is for inspection and local testing).
 
-完整安装、架构与边界说明见 [简体中文文档 (`docs/README.zh-CN.md`)](docs/README.zh-CN.md)。
+完整安装与边界说明见 [简体中文文档 (`docs/README.zh-CN.md`)](docs/README.zh-CN.md)。
 
 </details>
 
