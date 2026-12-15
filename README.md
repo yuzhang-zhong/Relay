@@ -198,13 +198,17 @@ Further Chinese implementation notes are in the [workflow guide](docs/workflow-g
 - **Does the local Codex adapter edit my repositories?** No. Relay invokes `codex exec` in isolated temporary folders with `--sandbox read-only` to produce text, Markdown, CSV, or JSON workspace deliverables.
 
 <details>
-<summary>中文速览与常见场景 · Chinese overview</summary>
+<summary>中文速览：本地可视化多 Agent 协作工作台与阶段检查点 · Multi-agent workspace overview</summary>
 
-Relay 是一个本地优先的可视化多 Agent 协作工作台与多智能体看板原型（同时支持跨平台零依赖浏览器试跑与 Electron 便携桌面端）。
+Relay 是一个本地优先的可视化多 Agent 协作工作台与多智能体看板原型，支持跨平台零依赖浏览器试跑与 Windows Electron 便携桌面端。
 
-- **阶段检查点与上游版本交接**：在多 Agent 任务看板（multi-agent DAG lanes）上按职责分工推进，关键阶段停在人工检查点（approval checkpoints）核对规则，每份产物锁定所消费的上游交接版本（versioned handoffs）。
-- **跨项目私聊与返工预览**：右侧成员目录支持跨项目私聊，日常问答不会暗改文件；发起任务修改前先展示返工预览（rework impact preview），列出将重跑的下游节点与需重新确认的检查点。
+- **阶段检查点与上游版本交接**：在这套可视化工作台里，团队沿多 Agent 任务看板（multi-agent DAG lanes）分工协作，关键节点停在人工检查点（approval checkpoints）核对规则，每份产物锁定所消费的上游交接版本（versioned handoffs）。
+- **跨项目私聊与返工预览**：右侧成员目录支持跨项目私聊，日常问答不会暗改任务或文件；发起修改前先在多 Agent 协作工作台里展示返工预览（rework impact preview），列出将重跑的下游节点与需重新确认的阶段检查点。
 - **本机 Codex、Claude、Gemini 混编**：Windows Electron 桌面版支持在同一块多 Agent 任务看板里将本机 Codex CLI（只读沙盒）、OpenAI、Claude 与 Gemini 混编到不同成员轨道。
+
+### Bilingual capability summary
+
+Relay pairs a local visual multi-agent workspace with human approval checkpoints and versioned handoffs so reviewers can inspect upstream inputs before downstream tasks run. Across multi-agent DAG lanes, asking an agent to revise a completed step opens a deterministic rework impact preview, while the portable Electron desktop shell connects local Codex CLI, OpenAI, Claude, and Gemini inside one visual multi-agent workspace.
 
 完整安装、架构与边界说明见 [简体中文文档 (`docs/README.zh-CN.md`)](docs/README.zh-CN.md)。
 
