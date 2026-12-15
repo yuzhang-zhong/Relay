@@ -16,7 +16,7 @@ Relay 是一个本地优先的多 Agent 协作工作台。跟着一份订单 CSV
 
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="images/relay-checkpoint.png">
-  <img src="images/relay-checkpoint.gif" width="1080" alt="看板停在五项任务中的第二项。核对一行完全重复的证据，确认只留首行后，剩余三项依次完成。">
+  <a href="images/relay-checkpoint.gif"><img src="images/relay-checkpoint.gif" width="432" alt="看板停在五项任务中的第二项。核对一行完全重复的证据，确认只留首行后，剩余三项依次完成。"></a>
 </picture>
 
 **看看板从 2/5 走到 5/5。** 点「核对规则」，可以看到哪份产物发现了重复行。点「确认规则」采用“完全相同的行保留首条”，清洗结果剩 8 行。同一订单号如果其他字段不同，仍会保留。
@@ -33,7 +33,7 @@ Relay 是一个本地优先的多 Agent 协作工作台。跟着一份订单 CSV
 <details>
 <summary>展开交接侧栏，看四份输入和各自的版本</summary>
 
-<a href="images/relay-handoff.png"><img src="images/relay-handoff.png" width="450" alt="简报引用的四份 v1 产物。字段画像读入 9 行，质量检查发现 1 行完全重复，清洗保留 8 行。"></a>
+<a href="images/relay-handoff.png"><img src="images/relay-handoff.png" width="203" alt="简报引用的四份 v1 产物。字段画像读入 9 行，质量检查发现 1 行完全重复，清洗保留 8 行。"></a>
 
 [查看完整任务看板](images/relay-workspace.png)
 
@@ -43,7 +43,7 @@ Relay 是一个本地优先的多 Agent 协作工作台。跟着一份订单 CSV
 
 问清道夫“怎么判断重复订单”，消息会留在你们的长期私聊里。输入「请修改检查数据质量任务，列出重复订单的判断依据」，按钮才变成 <strong>「确认重跑 4 项」</strong>。预览列出质量检查、数据清洗、字段分布、整理发现，以及需要再次确认的「认识数据」检查点。字段画像依然是 v1。
 
-<a href="images/relay-rework.png"><img src="images/relay-rework.png" width="450" alt="清道夫的私聊侧栏，输入框上方列出确认发送后重跑的四项任务。"></a>
+<a href="images/relay-rework.png"><img src="images/relay-rework.png" width="203" alt="清道夫的私聊侧栏，输入框上方列出确认发送后重跑的四项任务。"></a>
 
 这张图使用示例对话，截在确认发送之前。切换项目后，仍能从成员目录找到同一位清道夫，接着聊。
 
@@ -111,7 +111,7 @@ node server.cjs
 
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="images/relay-agents.png">
-  <img src="images/relay-agents.gif" width="1080" alt="五位成员从左到右分别负责画像、清洗、分析、复核和交付。">
+  <a href="images/relay-agents.gif"><img src="images/relay-agents.gif" width="520" alt="五位成员从左到右分别负责画像、清洗、分析、复核和交付。"></a>
 </picture>
 
 启动 Relay 后，打开[本机角色动作库](http://127.0.0.1:9382/assets/agents/index.html)，点「电话交接」看两个成员交棒。仓库里也可以直接打开[姿态总览](../assets/agents/expression-sheet.svg)和[动作短片](../assets/agents/motion-preview.mp4)。

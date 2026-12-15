@@ -20,7 +20,7 @@ In this nine-row demo, `A002,App,246,paid` appears twice. The field profile and 
 
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="docs/images/relay-checkpoint.png">
-  <img src="docs/images/relay-checkpoint.gif" width="1080" alt="Relay pauses after two of five tasks. The reviewer keeps the first of two identical rows and approves cleaning. The board completes all five tasks.">
+  <a href="docs/images/relay-checkpoint.gif"><img src="docs/images/relay-checkpoint.gif" width="432" alt="Relay pauses after two of five tasks. The reviewer keeps the first of two identical rows and approves cleaning. The board completes all five tasks."></a>
 </picture>
 
 **Watch the count go from 2/5 to 5/5.** Click **核对规则** (Review rule) to read the evidence, then **确认规则** (Confirm rule) to keep the first identical row. Cleaning returns eight rows. An order with the same ID but different field values would still be kept.
@@ -37,7 +37,7 @@ Open the link marked **4** on the findings task. Its handoff drawer lists the fo
 <details>
 <summary>See the four handoffs and their source versions</summary>
 
-<a href="docs/images/relay-handoff.png"><img src="docs/images/relay-handoff.png" width="450" alt="Four v1 inputs to the findings task. Profiling reads nine rows, quality flags one exact duplicate, and cleaning retains eight rows."></a>
+<a href="docs/images/relay-handoff.png"><img src="docs/images/relay-handoff.png" width="203" alt="Four v1 inputs to the findings task. Profiling reads nine rows, quality flags one exact duplicate, and cleaning retains eight rows."></a>
 
 [Open the full task board](docs/images/relay-workspace.png)
 
@@ -47,7 +47,7 @@ Open the link marked **4** on the findings task. Its handoff drawer lists the fo
 
 Ask the cleaning agent how it recognized a duplicate and the exchange stays in your private chat. Ask it to **revise the quality check to explain the duplicate**, and the send button becomes **确认重跑 4 项** (Confirm four tasks). The preview names the four tasks that will run if you confirm and the rule checkpoint you will need to approve again. The tasks are quality, cleaning, distribution, and findings. The field profile stays at v1.
 
-<a href="docs/images/relay-rework.png"><img src="docs/images/relay-rework.png" width="450" alt="The cleaning agent's conversation and its four-task revision preview, before the request is sent."></a>
+<a href="docs/images/relay-rework.png"><img src="docs/images/relay-rework.png" width="203" alt="The cleaning agent's conversation and its four-task revision preview, before the request is sent."></a>
 
 The pictured conversation uses example messages and stops before confirmation. You can return to this same member and its chat history from another project.
 
@@ -117,7 +117,7 @@ The order demo uses the first three roles below. Probe (探针) counts rows and 
 
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="docs/images/relay-agents.png">
-  <img src="docs/images/relay-agents.gif" width="1080" alt="Five animated Relay roles, from left to right: profile, clean, analyze, review, and deliver.">
+  <a href="docs/images/relay-agents.gif"><img src="docs/images/relay-agents.gif" width="520" alt="Five animated Relay roles, from left to right: profile, clean, analyze, review, and deliver."></a>
 </picture>
 
 With Relay running, open the [local character gallery](http://127.0.0.1:9382/assets/agents/index.html) and select **电话交接** to play a handoff between two members. The [pose sheet](assets/agents/expression-sheet.svg) and [motion preview](assets/agents/motion-preview.mp4) are also in the repository.
