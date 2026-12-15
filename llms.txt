@@ -55,7 +55,7 @@ The built-in browser walkthrough uses a different synthetic dataset and determin
 ## Following an approval through four tasks
 
 - [What exactly did the person approve?](https://yuzhang-zhong.github.io/Relay/#approval)
-- [Why did only two tasks rerun?](https://yuzhang-zhong.github.io/Relay/#downstream)
+- [Which tasks should rerun when a report needs a channel breakdown?](https://yuzhang-zhong.github.io/Relay/#downstream)
 - [Does a conversation carry across projects?](https://yuzhang-zhong.github.io/Relay/#history)
 - [Can I demonstrate the workflow without an API key?](https://yuzhang-zhong.github.io/Relay/#demo)
 - [What should I inspect before confirming a rerun?](https://yuzhang-zhong.github.io/Relay/#preview)

@@ -8,7 +8,7 @@ Relay is a local-first workspace for AI agent teams. Follow an order from raw CS
 
 [Which agent tasks need to run again when a brief changes?](https://yuzhang-zhong.github.io/Relay/) Check the nine-row CSV and trace the two tasks that changed.
 
-[Why did only two tasks rerun?](https://yuzhang-zhong.github.io/Relay/#downstream) The new request added a channel breakdown. Profiling and quality stayed at v1. Calculation and brief moved to v2 and later v3. Compare the run record’s pinned inputs before applying the same pattern to a new workflow.
+[Which tasks should rerun when a report needs a channel breakdown?](https://yuzhang-zhong.github.io/Relay/#downstream) In Relay’s order review, profile and quality stayed at version 1. Only totals and the brief advanced to versions 2 and 3. Follow the input versions in the run record. A change to the calculation affects its summary, while a change to the approved cleaning rule would require checking the inputs again.
 
 <a name="核心协作机制"></a>
 
