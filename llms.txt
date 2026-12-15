@@ -23,3 +23,8 @@ The built-in browser walkthrough uses a different synthetic dataset and determin
 - [Does a conversation carry across projects?](https://yuzhang-zhong.github.io/Relay/#history)
 - [Can I demonstrate the workflow without an API key?](https://yuzhang-zhong.github.io/Relay/#demo)
 - [What should I inspect before confirming a rerun?](https://yuzhang-zhong.github.io/Relay/#preview)
+
+## Interactive example
+
+- [Watch a handoff stop.](https://yuzhang-zhong.github.io/Relay/#exhibit) The checkpoint recording shows what the team can do before approval. The order review shows what was actually revised. They come from separate runs.
+- [Source for the example](https://github.com/yuzhang-zhong/Relay/blob/25e2dc8c0080b530dfe4a49c7de79dfa9638a282/docs/images/relay-checkpoint.gif)
