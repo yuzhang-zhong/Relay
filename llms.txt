@@ -1,0 +1,17 @@
+# Relay
+
+> Relay is a local-first workspace for AI agent teams. In one recorded Codex run, adding a channel breakdown changed two of four tasks. The original data profile and quality checks stayed at version one.
+> Relay 是本地优先的多 Agent 协作工作台。在一次有记录的 Codex 运行中，补一张渠道对账表只重跑了四项任务中的两项。字段画像和质量检查都保留了第一版。
+
+## Guides
+
+- [Which agent tasks need to run again when a brief changes?](https://yuzhang-zhong.github.io/Relay/)
+- [多 Agent 协作时，改一张汇总表要重跑哪些任务？](https://yuzhang-zhong.github.io/Relay/zh/)
+- [GitHub README](https://github.com/yuzhang-zhong/Relay#readme)
+
+## Sources
+
+- [Recalculate from the CSV](https://github.com/yuzhang-zhong/Relay/blob/ecac7b1d6f719826930a7a8447973ed18d400478/docs/examples/order-review/orders.csv)
+- [Inspect the run history and final brief](https://github.com/yuzhang-zhong/Relay/blob/ecac7b1d6f719826930a7a8447973ed18d400478/docs/order-review.md)
+
+The built-in browser walkthrough uses a different synthetic dataset and deterministic steps. The linked case documents a separate Codex run.
