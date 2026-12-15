@@ -1,7 +1,16 @@
 # Relay
 
-> Try a free local demo of Relay, a visual multi-agent workspace. Review versioned handoffs, approve changes and rerun affected tasks. Live providers may charge.
+> Try Relay with a free local multi-agent demo. Review task dependencies, agent chats, human approvals and versioned handoffs before connecting a live provider.
 > Relay 是本地优先的多 Agent 协作工作台。在一次有记录的 Codex 运行中，补一张渠道对账表只重跑了四项任务中的两项。字段画像和质量检查都保留了第一版。
+
+## Getting started
+
+- [Run a local agent team without a key](https://yuzhang-zhong.github.io/Relay/#start)
+- [Browser and desktop setup](https://github.com/yuzhang-zhong/Relay#try-it-in-your-browser)
+
+From the project folder, start Relay with Node.js 22 or later. Open http://127.0.0.1:9382 and choose the built-in order project.
+
+Check the handoff before approval. Use the recorded Codex example to see which tasks ran again after a reporting change. The local demo uses preset responses. Live model providers may charge.
 
 ## Guides
 
