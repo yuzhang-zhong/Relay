@@ -14,6 +14,8 @@ Relay 首页使用[英文 README](../README.md)，[简体中文全文](README.zh
 | `CITATION.cff`、`package.json` | 项目名称、作者、仓库地址、实际运行环境 |
 | GitHub About 与 Topics | 简短产品描述，以及项目确实覆盖的技术和用途 |
 
+根目录 `README.md` 只写英文正文，中文写进 `docs/README.zh-CN.md`；代码、界面里的中文标签和锚点不算。两份 README 的常见问题一一对应，不加折叠的关键词段落。
+
 核心内容保留为可读取的文字，用明确的标题、操作步骤、窄表格和真实问题组织。图片补充界面证据，不代替功能说明。模型名称、测试数量和功能边界以当次源码与验证结果为准；模拟数据、真实模型验证和计划中的能力分别写清。
 
 GEO 在这里指让搜索和生成式回答更容易准确理解、引用项目。`llms.txt` 是额外的文档入口，不是排名或引用保证。Google 的 AI 搜索仍沿用基础 SEO 原则，并不要求额外的 AI 专用文件或标记。参见 [Google AI features 指南](https://developers.google.com/search/docs/appearance/ai-features)。
