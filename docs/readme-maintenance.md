@@ -11,7 +11,7 @@ Relay 首页使用[英文 README](../README.md)，[简体中文全文](README.zh
 | 两份 README | 项目定义、运行步骤、浏览器与桌面版区别、当前限制 |
 | `llms.txt` | 简短事实摘要、适用场景、指向文档与源码的链接 |
 | `llms-full.txt` | 与代码一致的详细能力、参数和实现来源 |
-| `CITATION.cff`、`package.json` | 项目名称、作者、仓库地址、实际运行环境 |
+| `CITATION.cff`、`package.json` | 项目名称、作者、仓库地址、许可证、实际运行环境 |
 | GitHub About 与 Topics | 简短产品描述，以及项目确实覆盖的技术和用途 |
 
 根目录 `README.md` 只写英文正文，中文写进 `docs/README.zh-CN.md`；代码、界面里的中文标签和锚点不算。两份 README 的常见问题一一对应，不加折叠的关键词段落。

@@ -7,7 +7,8 @@ authors:
     given-names: "Yuzhang"
 repository-code: "https://github.com/yuzhang-zhong/Relay"
 url: "https://github.com/yuzhang-zhong/Relay"
-abstract: "Public source prototype of a local-first visual multi-agent workspace. Relay coordinates role-based agent lanes over a dependency graph with versioned upstream handoffs, human approval checkpoints, evidence-backed Judge review, workspace-persistent agent direct messages, and rework impact previews before re-execution. Includes a zero-dependency Node.js browser server and an unsigned Windows Electron desktop shell supporting local Codex CLI, OpenAI, Anthropic Claude, Google Gemini, and OpenAI-compatible APIs. No repository-wide license grant is bundled."
+abstract: "Open-source prototype of a local-first visual multi-agent workspace. Relay coordinates role-based agent lanes over a dependency graph with versioned upstream handoffs, human approval checkpoints, evidence-backed Judge review, workspace-persistent agent direct messages, and rework impact previews before re-execution. Includes a zero-dependency Node.js browser server and an unsigned Windows Electron desktop shell supporting local Codex CLI, OpenAI, Anthropic Claude, Google Gemini, and OpenAI-compatible APIs."
+license: MIT
 keywords:
   - "multi-agent-systems"
   - "human-in-the-loop"

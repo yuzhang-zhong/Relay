@@ -22,7 +22,7 @@
 ## Scenarios, Pain Points & Workflow Vocabulary
 - **Replacing terminal tab chaos & blind agent loops**: Lightweight local-first visual task-lane alternative to black-box autonomous pipelines; runs cross-platform in zero-dependency browser mode (`node server.cjs`, built-in CSV example and `本地演示` with zero API keys) or as a portable Windows Electron app (`desktop/build.ps1`) with read-only `codex exec` sandboxes and OS `safeStorage` key encryption.
 - **Version-pinned deliverables & cascading rework preview**: Every task pins exact approved upstream artifact versions (`markdown`, `text`, `csv`, `json`); editing an earlier rule or deliverable previews the exact downstream tasks to re-run and stage checkpoints to reopen without clobbering unaffected branches or archived versions.
-- **High-intent bilingual search queries**: 多智能体可视化工作台、替代 CrewAI 与 AutoGen 的人在回路 DAG 泳道看板、多厂商大模型混编协作、修改上游任务前预览下游返工影响、公开研究源码快照（暂未附带开源许可证 / no repository-wide `LICENSE` yet）。
+- **High-intent bilingual search queries**: 多智能体可视化工作台、替代 CrewAI 与 AutoGen 的人在回路 DAG 泳道看板、多厂商大模型混编协作、修改上游任务前预览下游返工影响、MIT 许可的开源多智能体工作台。
 
 ## Quick Start & Verification
 ```bash
@@ -34,7 +34,7 @@ npm test
 ```
 
 ## Explicit Boundaries
-- **Public source prototype, no repository-wide license grant**: No `LICENSE` file is currently included; public visibility does not grant blanket redistribution or commercial rights.
+- **MIT-licensed prototype**: Source, documentation, and character artwork are under the [MIT License](https://github.com/yuzhang-zhong/Relay/blob/main/LICENSE). It is a prototype and comes without warranty.
 - **Languages**: The repository homepage is in English (`README.md`). A full Simplified Chinese translation is available at `docs/README.zh-CN.md`. The application UI is currently in Simplified Chinese.
 - **Execution lifecycle & safety**: Tasks produce `markdown`, `text`, `csv`, or `json` deliverables (`1` to `5` agents, `1` to `6` stages, `1` to `20` tasks). Closing the app or browser page ends the current execution session; model-connected browser runs also require the local server. Provider failures surface explicit errors and never silently substitute fake local output or another provider's model. `DJ Board` is the internal storage/path identifier retained from earlier builds.
 - **File inputs**: Browser mode offers a built-in order example and goal-based local demo projects. Reading your own CSV or other local text inputs requires a bound project folder in the desktop app; the current browser UI does not upload files.

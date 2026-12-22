@@ -4,7 +4,7 @@ Repository: https://github.com/yuzhang-zhong/Relay
 Author: Yuzhang Zhong (https://github.com/yuzhang-zhong)
 Runtime: Node.js 22+ (zero npm runtime dependencies for browser mode; Electron 43.5.0 win32-x64 for portable Windows desktop shell)
 UI language: Simplified Chinese (`zh-CN`) | Documentation: English homepage (`README.md`) and full Simplified Chinese translation (`docs/README.zh-CN.md`)
-License Status: Public source prototype; no repository-wide `LICENSE` file is currently included.
+License: MIT (https://github.com/yuzhang-zhong/Relay/blob/main/LICENSE)
 
 ## Overview
 

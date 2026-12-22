@@ -160,7 +160,7 @@ This build is an unsigned Windows x64 portable prototype. `DJ Board` is the inte
 - **Local storage**: Desktop workspaces live in `%APPDATA%/DJ Board`; browser workspaces live in `localStorage` for the exact origin (`127.0.0.1` and `localhost` maintain separate storage). JSON backups transfer projects between browser and desktop. Desktop API keys are encrypted via Windows `safeStorage` and excluded from exported project backups.
 - **Model context and outbound data**: Each agent chat request includes up to the latest 40 valid messages for that member. Task execution sends the project goal, selected text inputs, and upstream deliverables to the configured model provider; requests to `api.openai.com` set `store: false`. Local Codex runs in isolated temporary directories via `codex exec --json --ephemeral --sandbox read-only` and cannot modify external repositories.
 - **Operational boundaries**: Deliverables are produced as text, Markdown, CSV, or JSON. Closing the app or browser page ends the active execution session; browser runs connected to a model also need the local server to stay open. Missing credentials, failed requests, or length-truncated responses surface explicit errors without switching to another provider's model. Order workflows and cross-project chats have been verified with live Codex; OpenAI, Claude, Gemini, and mixed-team routing are covered by isolated protocol and router tests.
-- **Source and license status**: This repository publishes the prototype source for inspection and local testing. No repository-wide open-source `LICENSE` file is currently included, so public visibility does not grant blanket redistribution or commercial permissions.
+- **License**: Relay's source, documentation, and character artwork are released under the [MIT License](LICENSE), so you can use, modify, and redistribute them, including commercially, as long as you keep the copyright notice. The software is still a prototype and comes without warranty.
 
 <a name="架构与回归验证"></a>
 
@@ -199,7 +199,7 @@ Further Chinese implementation notes are in the [workflow guide](docs/workflow-g
 - **Can one team mix different model providers?** Yes, in the Windows desktop app. Each member can use local Codex CLI, OpenAI, Claude, Gemini, or a compatible API, under a shared limit of 1 to 5 concurrent runs. Browser mode uses one server-configured model.
 - **What happens downstream when I change an upstream task?** Relay shows which downstream tasks and checkpoints the change affects before anything reruns, and you confirm the rework. Unaffected branches keep their current versions.
 - **How is Relay different from CrewAI or AutoGen?** Relay is a visual workspace rather than a Python framework. Every handoff is versioned, every step can stop at a human approval checkpoint, and the Judge records the evidence behind each pass or rework request.
-- **Is Relay open source?** Not yet. The source is public for inspection and local testing, but the repository has no open-source `LICENSE`, so it does not grant redistribution or commercial rights.
+- **Is Relay open source?** Yes. It is under the [MIT License](LICENSE), which allows commercial use, modification, and redistribution with the copyright notice kept.
 
 <a name="相关项目"></a>
 
