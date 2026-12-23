@@ -2,6 +2,8 @@
 
 <p align="center"><a href="../README.md">English</a> · <strong>简体中文</strong></p>
 
+[![Open Source in this Town: Resident](https://opensource-inthistown.com/badge/resident.svg)](https://opensource-inthistown.com/#relay)
+
 Relay 是一个本地优先的多 Agent 协作工作台。跟着一份订单 CSV 看三位成员怎么做出简报，你可以中途决定重复行怎么算，也能在提出修改时看到哪些产物会出新版。
 
 **[在浏览器试跑](#30-秒在浏览器里试跑)** · [看真实 Codex 返工记录](#一次真实-codex-返工改了什么) · [构建 Windows 桌面版](#构建-windows-桌面版)
