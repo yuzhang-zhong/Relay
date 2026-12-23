@@ -2,7 +2,7 @@
 
 <p align="center"><a href="../README.md">English</a> · <strong>简体中文</strong></p>
 
-[![Open Source in this Town: Resident](https://opensource-inthistown.com/badge/resident.svg)](https://opensource-inthistown.com/#relay)
+[![Open Source in this Town](https://opensource-inthistown.com/badge/in-this-town.svg)](https://opensource-inthistown.com/#relay)
 
 Relay 是一个本地优先的多 Agent 协作工作台。跟着一份订单 CSV 看三位成员怎么做出简报，你可以中途决定重复行怎么算，也能在提出修改时看到哪些产物会出新版。
 

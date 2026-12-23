@@ -2,7 +2,7 @@
 
 <p align="center"><strong>English</strong> · <a href="docs/README.zh-CN.md">简体中文</a></p>
 
-[![Open Source in this Town: Resident](https://opensource-inthistown.com/badge/resident.svg)](https://opensource-inthistown.com/#relay)
+[![Open Source in this Town](https://opensource-inthistown.com/badge/in-this-town.svg)](https://opensource-inthistown.com/#relay)
 
 Relay is a local-first visual multi-agent workspace with human approval checkpoints, versioned handoffs, and a rework impact preview across multi-agent DAG lanes. Follow an order from raw CSV rows to a finished brief in your browser with zero setup, or run mixed-provider teams across local Codex CLI, OpenAI, Claude, and Gemini in the portable Windows Electron desktop app.
 
